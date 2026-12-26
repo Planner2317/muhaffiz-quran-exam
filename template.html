@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اختبار المحفّظ | جزء عمّ وتبارك</title>
-  <meta name="description" content="اختبار تفاعلي لحفظ القرآن الكريم في جزء عمّ وتبارك بأسلوب المحفّظ: تسميع صوتي، مقارنة بالكلمة، استماع للتلاوة الصحيحة، وأسئلة متنوعة." />
+  <title>اختبار المحفّظ | قد سمع وتبارك وعمّ</title>
+  <meta name="description" content="اختبار تفاعلي لحفظ القرآن الكريم في أجزاء قد سمع وتبارك وعمّ بأسلوب المحفّظ: تسميع صوتي وتحويل مباشر لنص، مقارنة بالكلمة، استماع للتلاوة، وأسئلة متنوعة." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c3a'/%3E%3Cpath d='M16 21a5 5 0 0 1 5-5h9a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H21a5 5 0 0 1-5-5V21Z' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M48 21a5 5 0 0 0-5-5h-9a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h10a5 5 0 0 0 5-5V21Z' fill='none' stroke='%23e6cf98' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -390,6 +390,10 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
+    }
+
+    .choice-grid.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .choice-grid.cols-4 {
@@ -991,6 +995,11 @@
       line-height: 1.9;
     }
 
+    .option-content.quran.long-ayah {
+      font-size: 1.12rem;
+      line-height: 1.8;
+    }
+
     .option-btn.correct {
       background: var(--success-soft);
       border-color: var(--success);
@@ -1433,7 +1442,161 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Smart Weak-Surah Banner & Recite Improvements */
+    .weak-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--gold-soft));
+      border: 1px solid var(--gold-border);
+      margin-bottom: 14px;
+    }
+
+    .weak-banner-text strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .weak-banner-text span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .speed-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .rec-mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .rec-mode-pill {
+      flex: 1;
+      min-width: 170px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .rec-mode-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mic-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .mic-live-badge.listening {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .mic-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .mic-live-badge.listening .mic-live-dot {
+      animation: blink-dot 1s infinite;
+    }
+
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .transcript-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .webview-tip {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .btn-whatsapp {
+      background: #1a8a4b;
+      border-color: #1a8a4b;
+      color: #fff;
+    }
+
+    .btn-whatsapp:hover:not(:disabled) {
+      background: #15733e;
+      border-color: #15733e;
+    }
+
     /* Mobile Adjustments */
+    @media (max-width: 760px) {
+      .choice-grid.cols-5 { grid-template-columns: repeat(2, 1fr); }
+      .choice-grid.cols-5 .choice-card.span-mobile-2 { grid-column: 1 / -1; }
+    }
+
     @media (max-width: 640px) {
       .app-shell { padding: 10px 12px 36px; }
       .choice-grid.cols-4, .choice-grid.cols-3, .choice-grid.compact.cols-4 { grid-template-columns: repeat(2, 1fr); }
@@ -1471,7 +1634,7 @@
         </div>
         <div class="brand-text">
           <p class="brand-title">اختبار المحفّظ</p>
-          <p class="brand-sub">جزء عمّ وتبارك • تسميع صوتي وأسئلة متنوعة</p>
+          <p class="brand-sub">قد سمع • تبارك • عمّ — تسميع صوتي وأسئلة متنوعة</p>
         </div>
       </div>
 
@@ -1494,13 +1657,21 @@
         <div class="hero">
           <p class="hero-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
           <h1>اختبر حفظك كأنك أمام المحفّظ</h1>
-          <p>تسميع صوتي مباشر من أي موضع في جزء عمّ وتبارك، مع مقارنة نصية بالكلمة، والاستماع للتلاوة الصحيحة، وأسئلة متنوعة لتثبيت الحفظ.</p>
+          <p>تسميع صوتي مباشر من أي موضع في أجزاء قد سمع وتبارك وعمّ، مع تحويل الصوت لنص ومقارنة بالكلمة، واستماع لتلاوة القرّاء.</p>
           <div class="hero-stats">
-            <span class="stat-pill"><strong>48</strong> سورة موثّقة</span>
-            <span class="stat-pill"><strong>995</strong> آية بالرسم العثماني</span>
-            <span class="stat-pill"><strong>7</strong> أنماط أسئلة</span>
-            <span class="stat-pill"><strong>3</strong> قرّاء كبار</span>
+            <span class="stat-pill"><strong>3</strong> أجزاء كاملة</span>
+            <span class="stat-pill"><strong>57</strong> سورة موثّقة</span>
+            <span class="stat-pill"><strong>1,132</strong> آية عثمانية</span>
+            <span class="stat-pill"><strong>8</strong> أنماط أسئلة</span>
           </div>
+        </div>
+
+        <div id="weakSurahsBanner" class="weak-banner hidden">
+          <div class="weak-banner-text">
+            <strong>مراجعة ذكية للسور التي تحتاج تثبيتاً</strong>
+            <span id="weakSurahsBannerList"></span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="startWeakReviewBtn">ابدأ مراجعتها الآن</button>
         </div>
 
         <div class="card setup-grid">
@@ -1528,24 +1699,28 @@
           <div>
             <div class="section-label">
               نطاق الاختبار
-              <small id="scopeCountLabel">جزء عمّ وتبارك (48 سورة)</small>
+              <small id="scopeCountLabel">الأجزاء الثلاثة معاً (57 سورة)</small>
             </div>
-            <div class="choice-grid cols-4" id="scopeChoices">
-              <button type="button" class="choice-card selected" data-scope="both">
-                <span class="c-title">الجزءان معاً</span>
-                <span class="c-desc">جزء عمّ + جزء تبارك (48 سورة)</span>
+            <div class="choice-grid cols-5" id="scopeChoices">
+              <button type="button" class="choice-card selected" data-scope="all">
+                <span class="c-title">الثلاثة معاً</span>
+                <span class="c-desc">قد سمع وتبارك وعمّ (57 سورة)</span>
               </button>
-              <button type="button" class="choice-card" data-scope="30">
-                <span class="c-title">جزء عمّ</span>
-                <span class="c-desc">من النبأ إلى الناس (37 سورة)</span>
+              <button type="button" class="choice-card" data-scope="28">
+                <span class="c-title">قد سمع (28)</span>
+                <span class="c-desc">المجادلة إلى التحريم (9 سور)</span>
               </button>
               <button type="button" class="choice-card" data-scope="29">
-                <span class="c-title">جزء تبارك</span>
-                <span class="c-desc">من الملك إلى المرسلات (11 سورة)</span>
+                <span class="c-title">تبارك (29)</span>
+                <span class="c-desc">الملك إلى المرسلات (11 سورة)</span>
               </button>
-              <button type="button" class="choice-card" data-scope="custom">
+              <button type="button" class="choice-card" data-scope="30">
+                <span class="c-title">عمّ (30)</span>
+                <span class="c-desc">النبأ إلى الناس (37 سورة)</span>
+              </button>
+              <button type="button" class="choice-card span-mobile-2" data-scope="custom">
                 <span class="c-title">سور محددة</span>
-                <span class="c-desc">اختر السور التي تريد اختبارها</span>
+                <span class="c-desc">اختر أي مجموعة سور</span>
               </button>
             </div>
 
@@ -1556,11 +1731,14 @@
                 </span>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;">
                   <button type="button" class="btn btn-sm" id="pickShortBtn">قصار السور (الضحى–الناس)</button>
-                  <button type="button" class="btn btn-sm" id="pickAllAmmaBtn">كل جزء عمّ</button>
-                  <button type="button" class="btn btn-sm" id="pickAllTabarakBtn">كل جزء تبارك</button>
+                  <button type="button" class="btn btn-sm" id="pickAllQadSamiaBtn">كل قد سمع</button>
+                  <button type="button" class="btn btn-sm" id="pickAllTabarakBtn">كل تبارك</button>
+                  <button type="button" class="btn btn-sm" id="pickAllAmmaBtn">كل عمّ</button>
                   <button type="button" class="btn btn-sm btn-ghost" id="pickClearBtn">مسح</button>
                 </div>
               </div>
+              <div class="picker-group-title">جزء قد سمع (28)</div>
+              <div class="surah-chips" id="chipsJuz28"></div>
               <div class="picker-group-title">جزء تبارك (29)</div>
               <div class="surah-chips" id="chipsJuz29"></div>
               <div class="picker-group-title">جزء عمّ (30)</div>
@@ -1573,17 +1751,17 @@
               نوع الأسئلة
               <small>اختر اختباراً شاملاً أو ركّز على نمط واحد</small>
             </div>
-            <div class="choice-grid cols-3" id="modeChoices">
+            <div class="choice-grid cols-4" id="modeChoices">
               <button type="button" class="choice-card selected" data-mode="mixed">
                 <span class="c-title">شامل متنوّع</span>
-                <span class="c-desc">تسميع صوتي + اختيارات + ترتيب</span>
+                <span class="c-desc">تسميع + اختيارات + ترتيب + سمع</span>
               </button>
               <button type="button" class="choice-card" data-mode="recite">
                 <span class="c-title">تسميع صوتي فقط</span>
                 <span class="c-desc">أكمل الآيات بصوتك ومقارنة بالكلمة</span>
               </button>
               <button type="button" class="choice-card" data-mode="mcq_next">
-                <span class="c-title">الآية التالية / السابقة</span>
+                <span class="c-title">التالية / السابقة</span>
                 <span class="c-desc">اختيار من متعدد للربط السريع</span>
               </button>
               <button type="button" class="choice-card" data-mode="identify_surah">
@@ -1597,6 +1775,14 @@
               <button type="button" class="choice-card" data-mode="order_ayahs">
                 <span class="c-title">رتّب الآيات</span>
                 <span class="c-desc">ترتيب آيات متتالية مبعثرة</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="surah_opening">
+                <span class="c-title">مطلع السورة</span>
+                <span class="c-desc">اختر أول آية في السورة المطلوبة</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="audio_quiz">
+                <span class="c-title">تحدّي السمع</span>
+                <span class="c-desc">استمع للآية المخفية وحدد سورتها</span>
               </button>
             </div>
           </div>
@@ -1633,13 +1819,13 @@
           <div class="notice-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <div>
-              <strong>ملاحظة مهمّة حول التصحيح الصوتي:</strong> يعتمد التسميع الصوتي على تقنية التعرف على الكلام في المتصفح (يعمل بأفضل شكل في <strong>Chrome</strong> و<strong>Edge</strong> مع الإنترنت والميكروفون)، ويقارن <strong>الكلمات والحفظ</strong> لا أحكام التجويد. لذلك نوفر دائماً <strong>سماع تسجيلك بجانب تلاوة القارئ</strong> مع أزرار <strong>الاعتماد والتصحيح اليدوي</strong> للمحفّظ أو الطالب لضمان الدقة التامة، وخيار <strong>الكتابة اليدوية</strong> كبديل في أي وقت.
+              <strong>ملاحظة مهمّة حول التصحيح الصوتي:</strong> يعتمد التسميع الصوتي على تقنية التعرف على الكلام في المتصفح (يعمل بأفضل شكل في <strong>Chrome</strong> و<strong>Edge</strong> مع الإنترنت والميكروفون)، ويقارن <strong>الكلمات والحفظ</strong> لا أحكام التجويد. على <strong>الموبايل</strong> نفعّل تلقائياً <strong>وضع التحويل النصي فقط</strong> لتجنّب تعارض الميكروفون مع مسجّل الصوت وضمان ظهور كلامك مباشرةً أثناء التلاوة. كما نوفر أزرار <strong>التصحيح اليدوي</strong> و<strong>تعديل النص</strong> وخيار <strong>الكتابة اليدوية</strong> في أي وقت.
             </div>
           </div>
 
           <div class="start-bar">
             <div class="start-summary" id="startSummary">
-              اختبار شامل • <strong>10 أسئلة</strong> • مستوى <strong>متوسط</strong> • <strong>48 سورة</strong>
+              اختبار شامل • <strong>10 أسئلة</strong> • مستوى <strong>متوسط</strong> • <strong>57 سورة</strong>
             </div>
             <button type="button" class="btn btn-primary btn-lg" id="startExamBtn">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -1694,6 +1880,11 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 <span id="playPromptLabel">استمع للآية</span>
               </button>
+              <div class="speed-group" title="سرعة التلاوة">
+                <button type="button" class="speed-btn" data-speed="0.85">0.85x</button>
+                <button type="button" class="speed-btn active" data-speed="1">1x</button>
+                <button type="button" class="speed-btn" data-speed="1.2">1.2x</button>
+              </div>
               <button type="button" class="btn btn-sm hidden" id="toggleRevealAyahBtn">إظهار الآية</button>
             </div>
             <div class="audio-error hidden" id="promptAudioError"></div>
@@ -1730,7 +1921,7 @@
       <!-- SCREEN 3: RESULTS -->
       <section id="resultsScreen" class="hidden">
         <div class="result-hero">
-          <div style="font-family:var(--font-quran);font-size:1.45rem;color:var(--gold);margin-bottom:4px;">شهادة تقدير وتقييم الحفظ</div>
+          <div style="font-family:var(--font-quran);font-size:1.45rem;color:var(--gold);line-height:2;margin-bottom:8px;">شهادة تقدير وتقييم الحفظ</div>
           <div id="resultStudentLine" style="font-weight:700;color:var(--text-muted);font-size:0.95rem;"></div>
 
           <div class="score-ring" id="scoreRing" style="--pct:0">
@@ -1754,7 +1945,8 @@
           <div class="result-actions no-print">
             <button type="button" class="btn btn-primary" id="retryWrongBtn">إعادة الأخطاء فقط</button>
             <button type="button" class="btn btn-gold" id="newExamSameBtn">اختبار جديد بنفس الإعدادات</button>
-            <button type="button" class="btn" id="copySummaryBtn">نسخ النتيجة للمحفّظ</button>
+            <button type="button" class="btn btn-whatsapp" id="shareWhatsappBtn">إرسال عبر واتساب</button>
+            <button type="button" class="btn" id="copySummaryBtn">نسخ النتيجة</button>
             <button type="button" class="btn" id="printResultBtn">طباعة / PDF</button>
             <button type="button" class="btn btn-ghost" id="backToHomeBtn">تغيير الإعدادات</button>
           </div>
@@ -1773,7 +1965,7 @@
     </main>
 
     <footer class="app-footer">
-      النص القرآني موثّق بالرسم العثماني (جزء عمّ وجزء تبارك — مصدر AlQuran Cloud / Tanzil) • التلاوة الصوتية عبر شبكة Islamic Network
+      النص القرآني موثّق بالرسم العثماني (أجزاء قد سمع وتبارك وعمّ — مصدر AlQuran Cloud / Tanzil) • التلاوة الصوتية عبر شبكة Islamic Network
     </footer>
   </div>
 
@@ -1792,7 +1984,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Verified Quran Data for Juz 29 (Tabarak) and Juz 30 (Amma)
+    // Verified Quran Data for Juz 28 (Qad Samia), Juz 29 (Tabarak), and Juz 30 (Amma)
     // Format: [{ n, name, juz, type, count, ayahs: [[globalNumber, numberInSurah, uthmani, clean], ...] }]
     const QURAN_DATA = /*__QURAN_DATA_PLACEHOLDER__*/ [];
   </script>
@@ -1815,16 +2007,39 @@
         mcq_prev: 'اختيار • الآية السابقة',
         identify_surah: 'اختيار • ما اسم السورة؟',
         missing_word: 'أكمل الكلمة الناقصة',
-        order_ayahs: 'رتّب الآيات'
+        order_ayahs: 'رتّب الآيات',
+        surah_opening: 'مطلع السورة',
+        audio_quiz: 'تحدّي السمع • ما اسم السورة؟'
       };
       const AR_KEYS = ['أ', 'ب', 'ج', 'د'];
 
       const surahByNum = new Map();
-      QURAN_DATA.forEach(s => surahByNum.set(s.n, s));
+      const ayahTextSurahs = new Map(); // track identical ayahs (e.g. 59:1 and 61:1)
+      QURAN_DATA.forEach(s => {
+        surahByNum.set(s.n, s);
+        s.ayahs.forEach(a => {
+          const norm = a[3].replace(/[\u06D6-\u06ED\u06DE\u06E9\s]+/g, ' ').trim();
+          if (!ayahTextSurahs.has(norm)) ayahTextSurahs.set(norm, new Set());
+          ayahTextSurahs.get(norm).add(s.n);
+        });
+      });
+
+      const UA = navigator.userAgent || '';
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(UA);
+      const isAndroid = /Android/i.test(UA);
+      const isInAppWebView = /WhatsApp|FBAN|FBAV|Instagram|Line|TikTok|\bwv\b/i.test(UA);
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+      function juzName(juz) {
+        if (juz === 28) return 'قد سمع';
+        if (juz === 29) return 'تبارك';
+        return 'عمّ';
+      }
 
       const prefs = loadPrefs();
+      const initialScope = (!prefs.scope || prefs.scope === 'both') ? 'all' : prefs.scope;
       let state = {
-        scope: prefs.scope || 'both',
+        scope: initialScope,
         customSurahs: new Set(prefs.customSurahs || [112, 113, 114, 110, 108, 103]),
         mode: prefs.mode || 'mixed',
         level: prefs.level || 'medium',
@@ -1832,6 +2047,8 @@
         reciter: prefs.reciter || 'ar.husary',
         studentName: prefs.studentName || '',
         speechLang: prefs.speechLang || 'ar-SA',
+        recMode: prefs.recMode || (isMobile ? 'text_only' : 'both'),
+        playbackRate: Number(prefs.playbackRate) || 1,
         audioOnly: false,
         questions: [],
         idx: 0,
@@ -1846,18 +2063,24 @@
           recording: false,
           recognition: null,
           mediaRecorder: null,
+          mrStopPromise: null,
           stream: null,
           chunks: [],
           audioUrl: null,
           timerId: null,
+          watchdogId: null,
           seconds: 0,
-          finalText: '',
+          committedText: '',
+          sessionFinal: '',
           interimText: '',
-          manualMode: false
+          manualMode: false,
+          audioStarted: false,
+          gotAnyResult: false,
+          fatalError: false,
+          emptyRestarts: 0,
+          stopWaitResolve: null
         }
       };
-
-      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
       // ---------- DOM Shortcuts ----------
       const $ = id => document.getElementById(id);
@@ -1944,9 +2167,27 @@
           'اولائك': 'اولئك',
           'لكن': 'لاكن',
           'شي': 'شيء',
+          'مرضاه': 'مرضات',
+          'جنات': 'جنات',
+          'ربوا': 'ربا',
+          'الربوا': 'الربا',
           'الله': 'الله'
         };
         return map[w] || w;
+      }
+
+      function expandMergedArabic(normText) {
+        return normText
+          .replace(/(^|\s)ياايها(?=\s|$)/g, '$1يا ايها')
+          .replace(/(^|\s)يااهل(?=\s|$)/g, '$1يا اهل')
+          .replace(/(^|\s)يابني(?=\s|$)/g, '$1يا بني')
+          .replace(/(^|\s)ياقوم(?=\s|$)/g, '$1يا قوم')
+          .replace(/(^|\s)يامريم(?=\s|$)/g, '$1يا مريم')
+          .replace(/(^|\s)ياموسي(?=\s|$)/g, '$1يا موسي')
+          .replace(/(^|\s)يانوح(?=\s|$)/g, '$1يا نوح')
+          .replace(/(^|\s)ياابراهيم(?=\s|$)/g, '$1يا ابراهيم')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
 
       function levenshtein(a, b) {
@@ -1979,9 +2220,22 @@
 
       // Word-level DP alignment so a skipped or extra word does not ruin subsequent words
       function compareRecitation(expectedClean, spokenRaw, expectedUthmani) {
-        const expWords = normalizeArabic(expectedClean).split(' ').filter(Boolean);
-        const displayWords = expectedUthmani.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-        const spkWords = normalizeArabic(spokenRaw).split(' ').filter(Boolean);
+        // Filter out standalone Quranic pause marks (ۖ ۚ ۗ etc.) so display tokens stay aligned 1:1
+        const uthDisplay = expectedUthmani
+          .replace(/\s+/g, ' ')
+          .trim()
+          .split(' ')
+          .filter(w => w && normalizeArabic(w).length > 0);
+        const cleanDisplay = expectedClean
+          .replace(/\s+/g, ' ')
+          .trim()
+          .split(' ')
+          .filter(w => w && normalizeArabic(w).length > 0);
+        const expWords = expandMergedArabic(normalizeArabic(expectedClean)).split(' ').filter(Boolean);
+        const displayWords = uthDisplay.length === expWords.length
+          ? uthDisplay
+          : (cleanDisplay.length === expWords.length ? cleanDisplay : expWords);
+        const spkWords = expandMergedArabic(normalizeArabic(spokenRaw)).split(' ').filter(Boolean);
 
         const m = expWords.length;
         const n = spkWords.length;
@@ -2094,7 +2348,9 @@
             count: state.count,
             reciter: state.reciter,
             studentName: state.studentName,
-            speechLang: state.speechLang
+            speechLang: state.speechLang,
+            recMode: state.recMode,
+            playbackRate: state.playbackRate
           }));
         } catch {}
       }
@@ -2138,6 +2394,7 @@
           }
           const url = ayahAudioUrl(globalNums[idx]);
           const audio = new Audio(url);
+          audio.playbackRate = state.playbackRate || 1;
           state.activeAudio = audio;
           if (onStatus) onStatus('loading');
           audio.onplaying = () => { if (onStatus) onStatus('playing'); };
@@ -2157,20 +2414,46 @@
       }
 
       // ---------- Recording & Speech Recognition ----------
+      function getFullTranscript() {
+        const rs = state.recState;
+        return [rs.committedText, rs.sessionFinal, rs.interimText]
+          .map(x => (x || '').trim())
+          .filter(Boolean)
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function commitSessionText() {
+        const rs = state.recState;
+        const add = (rs.sessionFinal || '').trim() || (rs.interimText || '').trim();
+        if (add) {
+          rs.committedText = [rs.committedText, add].map(x => (x || '').trim()).filter(Boolean).join(' ');
+        }
+        rs.sessionFinal = '';
+        rs.interimText = '';
+      }
+
       function stopRecording(discard) {
         const rs = state.recState;
         rs.recording = false;
         clearInterval(rs.timerId);
         rs.timerId = null;
+        clearTimeout(rs.watchdogId);
+        rs.watchdogId = null;
 
         if (rs.recognition) {
-          try {
-            rs.recognition.onend = null;
-            rs.recognition.onerror = null;
-            rs.recognition.stop();
-          } catch {}
+          const rec = rs.recognition;
           rs.recognition = null;
+          try {
+            rec.onend = null;
+            rec.onerror = null;
+            rec.onresult = null;
+            if (discard) rec.abort();
+            else rec.stop();
+          } catch {}
         }
+        if (!discard) commitSessionText();
         if (rs.mediaRecorder && rs.mediaRecorder.state !== 'inactive') {
           try { rs.mediaRecorder.stop(); } catch {}
         }
@@ -2182,22 +2465,82 @@
           URL.revokeObjectURL(rs.audioUrl);
           rs.audioUrl = null;
         }
+        setMicLiveBadge(false);
+      }
+
+      function stopRecordingFlush() {
+        const rs = state.recState;
+        const wasRec = rs.recording;
+        rs.recording = false;
+        clearInterval(rs.timerId);
+        rs.timerId = null;
+        clearTimeout(rs.watchdogId);
+        rs.watchdogId = null;
+        setMicLiveBadge(false);
+
+        const waits = [];
+        // Give SpeechRecognition a brief chance to flush final spoken words via onresult -> onend
+        if (rs.recognition) {
+          const rec = rs.recognition;
+          rs.recognition = null;
+          waits.push(new Promise(resolve => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              commitSessionText();
+              resolve();
+            };
+            const timer = setTimeout(finish, wasRec ? 550 : 120);
+            rec.onend = () => { clearTimeout(timer); finish(); };
+            try { rec.stop(); } catch { clearTimeout(timer); finish(); }
+          }));
+        } else {
+          commitSessionText();
+        }
+
+        if (rs.mediaRecorder && rs.mediaRecorder.state !== 'inactive') {
+          const mr = rs.mediaRecorder;
+          waits.push(new Promise(resolve => {
+            const timer = setTimeout(resolve, 600);
+            const prevStop = mr.onstop;
+            mr.onstop = e => {
+              if (prevStop) prevStop(e);
+              clearTimeout(timer);
+              resolve();
+            };
+            try { mr.stop(); } catch { clearTimeout(timer); resolve(); }
+          }));
+        }
+        if (rs.stream) {
+          rs.stream.getTracks().forEach(t => t.stop());
+          rs.stream = null;
+        }
+        return waits.length ? Promise.all(waits) : Promise.resolve();
       }
 
       function cleanupQuestionResources() {
         stopAudio();
         stopRecording(true);
-        state.recState.finalText = '';
-        state.recState.interimText = '';
-        state.recState.chunks = [];
-        state.recState.seconds = 0;
-        state.recState.manualMode = false;
+        const rs = state.recState;
+        rs.committedText = '';
+        rs.sessionFinal = '';
+        rs.interimText = '';
+        rs.chunks = [];
+        rs.seconds = 0;
+        rs.manualMode = false;
+        rs.audioStarted = false;
+        rs.gotAnyResult = false;
+        rs.fatalError = false;
+        rs.emptyRestarts = 0;
       }
 
       // ---------- Setup Screen Wiring ----------
       function buildSurahChips() {
+        const c28 = $('chipsJuz28');
         const c29 = $('chipsJuz29');
         const c30 = $('chipsJuz30');
+        c28.innerHTML = '';
         c29.innerHTML = '';
         c30.innerHTML = '';
         QURAN_DATA.forEach(s => {
@@ -2213,7 +2556,7 @@
             updateSetupSummary();
             savePrefs();
           });
-          (s.juz === 29 ? c29 : c30).appendChild(btn);
+          (s.juz === 28 ? c28 : s.juz === 29 ? c29 : c30).appendChild(btn);
         });
       }
 
@@ -2225,10 +2568,42 @@
       }
 
       function getSelectedSurahs() {
-        if (state.scope === '30') return QURAN_DATA.filter(s => s.juz === 30);
+        if (state.scope === '28') return QURAN_DATA.filter(s => s.juz === 28);
         if (state.scope === '29') return QURAN_DATA.filter(s => s.juz === 29);
+        if (state.scope === '30') return QURAN_DATA.filter(s => s.juz === 30);
         if (state.scope === 'custom') return QURAN_DATA.filter(s => state.customSurahs.has(s.n));
         return QURAN_DATA.slice();
+      }
+
+      function getWeakSurahsFromHistory() {
+        const hist = loadHistory();
+        const agg = new Map();
+        hist.forEach(h => {
+          (h.surahs || []).forEach(s => {
+            if (!surahByNum.has(s.num)) return;
+            if (!agg.has(s.num)) agg.set(s.num, { num: s.num, name: cleanSurahTitle(surahByNum.get(s.num).name), score: 0, count: 0 });
+            const e = agg.get(s.num);
+            e.score += s.score;
+            e.count += s.count;
+          });
+        });
+        return Array.from(agg.values())
+          .map(e => ({ ...e, pct: Math.round((e.score / e.count) * 100) }))
+          .filter(e => e.pct < 80)
+          .sort((a, b) => a.pct - b.pct);
+      }
+
+      function refreshWeakBanner() {
+        const weak = getWeakSurahsFromHistory();
+        const banner = $('weakSurahsBanner');
+        if (!banner) return;
+        if (!weak.length) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const top = weak.slice(0, 4);
+        $('weakSurahsBannerList').textContent = top.map(s => `${s.name} (${s.pct}%)`).join(' • ');
+        banner.classList.remove('hidden');
       }
 
       function updateSetupSummary() {
@@ -2237,12 +2612,13 @@
         $('customSurahPicker').classList.toggle('hidden', state.scope !== 'custom');
 
         const scopeLabels = {
-          both: `جزء عمّ وتبارك (${formatSurahCount(surahs.length)})`,
-          '30': `جزء عمّ (${formatSurahCount(surahs.length)})`,
+          all: `الأجزاء الثلاثة معاً (${formatSurahCount(surahs.length)})`,
+          '28': `جزء قد سمع (${formatSurahCount(surahs.length)})`,
           '29': `جزء تبارك (${formatSurahCount(surahs.length)})`,
+          '30': `جزء عمّ (${formatSurahCount(surahs.length)})`,
           custom: `سور محددة (${formatSurahCount(surahs.length)})`
         };
-        $('scopeCountLabel').textContent = scopeLabels[state.scope];
+        $('scopeCountLabel').textContent = scopeLabels[state.scope] || scopeLabels.all;
 
         const modeNames = {
           mixed: 'اختبار شامل متنوّع',
@@ -2250,10 +2626,12 @@
           mcq_next: 'الآية التالية والسابقة',
           identify_surah: 'ما اسم السورة؟',
           missing_word: 'الكلمة الناقصة',
-          order_ayahs: 'رتّب الآيات'
+          order_ayahs: 'رتّب الآيات',
+          surah_opening: 'مطلع السورة',
+          audio_quiz: 'تحدّي السمع'
         };
         const levelNames = { easy: 'سهل', medium: 'متوسط', hard: 'متقدم' };
-        $('startSummary').innerHTML = `${modeNames[state.mode]} • <strong>${state.count} أسئلة</strong> • مستوى <strong>${levelNames[state.level]}</strong> • <strong>${formatSurahCount(surahs.length)}</strong>`;
+        $('startSummary').innerHTML = `${modeNames[state.mode] || modeNames.mixed} • <strong>${state.count} أسئلة</strong> • مستوى <strong>${levelNames[state.level]}</strong> • <strong>${formatSurahCount(surahs.length)}</strong>`;
       }
 
       function wireChoiceGroup(containerId, attr, onChange, initialVal) {
@@ -2289,6 +2667,10 @@
         state.customSurahs = new Set(QURAN_DATA.filter(s => s.juz === 30).map(s => s.n));
         syncChipUI(); savePrefs();
       });
+      $('pickAllQadSamiaBtn').addEventListener('click', () => {
+        state.customSurahs = new Set(QURAN_DATA.filter(s => s.juz === 28).map(s => s.n));
+        syncChipUI(); savePrefs();
+      });
       $('pickAllTabarakBtn').addEventListener('click', () => {
         state.customSurahs = new Set(QURAN_DATA.filter(s => s.juz === 29).map(s => s.n));
         syncChipUI(); savePrefs();
@@ -2297,8 +2679,32 @@
         state.customSurahs.clear();
         syncChipUI(); savePrefs();
       });
+      $('startWeakReviewBtn').addEventListener('click', () => {
+        const weak = getWeakSurahsFromHistory().slice(0, 6);
+        if (!weak.length) return;
+        const targetSurahs = weak.map(w => surahByNum.get(w.num)).filter(Boolean);
+        const qs = generateExam(targetSurahs, Math.min(10, Math.max(5, targetSurahs.length * 2)));
+        startExam(qs);
+      });
+
+      // Wire audio speed buttons
+      function syncSpeedButtons() {
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.speed) === state.playbackRate);
+        });
+      }
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playbackRate = Number(btn.dataset.speed) || 1;
+          syncSpeedButtons();
+          if (state.activeAudio) state.activeAudio.playbackRate = state.playbackRate;
+          savePrefs();
+        });
+      });
+      syncSpeedButtons();
 
       updateSetupSummary();
+      refreshWeakBanner();
 
       // ---------- Question Generator ----------
       function getQuestionTypesForMode() {
@@ -2315,12 +2721,16 @@
             return ['missing_word'];
           case 'order_ayahs':
             return ['order_ayahs'];
+          case 'surah_opening':
+            return ['surah_opening'];
+          case 'audio_quiz':
+            return ['audio_quiz'];
           default: // mixed
             return state.level === 'easy'
-              ? ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_next', 'recite_next']
+              ? ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'surah_opening', 'order_ayahs', 'audio_quiz', 'recite_next']
               : state.level === 'hard'
-                ? ['recite_next', 'recite_range', 'mcq_prev', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_next']
-                : ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_prev', 'recite_next'];
+                ? ['recite_next', 'recite_range', 'mcq_prev', 'identify_surah', 'missing_word', 'order_ayahs', 'surah_opening', 'audio_quiz']
+                : ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'order_ayahs', 'surah_opening', 'mcq_prev', 'audio_quiz'];
         }
       }
 
@@ -2377,14 +2787,23 @@
           const len = surah.ayahs.length;
 
           if (type === 'recite_next') {
-            const targetCount = state.level === 'easy' ? 1 : state.level === 'medium' ? Math.min(2, Math.max(1, len - 1)) : Math.min(3, Math.max(1, len - 1));
+            const maxTargetCount = state.level === 'easy' ? 1 : state.level === 'medium' ? Math.min(2, Math.max(1, len - 1)) : Math.min(3, Math.max(1, len - 1));
             const pIdx = pickPromptIndex(surah, 1);
             if (pIdx < 0) continue;
             const key = `rn-${surah.n}-${pIdx}`;
             if (usedKeys.has(key) && attempt < 22) continue;
             usedKeys.add(key);
-            const endIdx = Math.min(len - 1, pIdx + targetCount);
-            const targetAyahs = surah.ayahs.slice(pIdx + 1, endIdx + 1);
+            // Smart length cap for Juz 28 long ayahs so recitation stays enjoyable
+            const targetAyahs = [];
+            let wordTotal = 0;
+            const maxWords = state.level === 'hard' ? 42 : 28;
+            for (let k = 1; k <= maxTargetCount && pIdx + k < len; k++) {
+              const cand = surah.ayahs[pIdx + k];
+              const wc = cand[3].split(/\s+/).length;
+              if (targetAyahs.length >= 1 && wordTotal + wc > maxWords) break;
+              targetAyahs.push(cand);
+              wordTotal += wc;
+            }
             return {
               type,
               surahNum: surah.n,
@@ -2400,7 +2819,7 @@
 
           if (type === 'recite_range') {
             if (len < 4) continue;
-            const span = Math.min(3, len - 2);
+            const span = Math.min(surah.juz === 28 ? 2 : 3, len - 2);
             const pIdx = pickPromptIndex(surah, span);
             if (pIdx < 0) continue;
             const endIdx = pIdx + span;
@@ -2474,17 +2893,19 @@
             };
           }
 
-          if (type === 'identify_surah') {
+          if (type === 'identify_surah' || type === 'audio_quiz') {
             const pIdx = randInt(0, len - 1);
             const ayah = surah.ayahs[pIdx];
-            // Avoid super short 1-word ayahs for surah ID
-            if (ayah[3].split(/\s+/).length < 2 && attempt < 20) continue;
-            const key = `id-${surah.n}-${pIdx}`;
+            // Avoid super short 1-word ayahs and ayahs duplicated verbatim across surahs (e.g. 59:1 / 61:1)
+            const normKey = ayah[3].replace(/[\u06D6-\u06ED\u06DE\u06E9\s]+/g, ' ').trim();
+            const occ = ayahTextSurahs.get(normKey);
+            if ((ayah[3].split(/\s+/).length < 2 || (occ && occ.size > 1)) && attempt < 24) continue;
+            const key = `${type}-${surah.n}-${pIdx}`;
             if (usedKeys.has(key) && attempt < 22) continue;
             usedKeys.add(key);
 
-            const otherPool = QURAN_DATA.filter(s => s.n !== surah.n && s.juz === surah.juz);
-            const fallbackPool = QURAN_DATA.filter(s => s.n !== surah.n);
+            const otherPool = QURAN_DATA.filter(s => s.n !== surah.n && s.juz === surah.juz && !(occ && occ.has(s.n)));
+            const fallbackPool = QURAN_DATA.filter(s => s.n !== surah.n && !(occ && occ.has(s.n)));
             const distractors = shuffle(otherPool.length >= 3 ? otherPool : fallbackPool).slice(0, 3);
             const options = shuffle([surah, ...distractors]).map(s => ({
               label: cleanSurahTitle(s.name),
@@ -2496,19 +2917,62 @@
               surahNum: surah.n,
               surahName: cleanSurahTitle(surah.name),
               hideSurahTag: true,
+              forceHidePromptText: type === 'audio_quiz',
               promptAyahs: [ayah],
               targetAyahs: [ayah],
               options,
-              hintText: `هذه السورة في جزء ${surah.juz === 30 ? 'عمّ' : 'تبارك'} (${surah.type}) وعدد آياتها ${surah.count}`,
-              instruction: 'في أي سورة وردت هذه الآية الكريمة؟'
+              hintText: `هذه السورة في جزء ${juzName(surah.juz)} (${surah.type}) وعدد آياتها ${surah.count}`,
+              instruction: type === 'audio_quiz'
+                ? 'استمع للآية الكريمة جيداً ثم اختر السورة التي وردت فيها:'
+                : 'في أي سورة وردت هذه الآية الكريمة؟'
+            };
+          }
+
+          if (type === 'surah_opening') {
+            const firstAyah = surah.ayahs[0];
+            const firstNorm = firstAyah[3].replace(/[\u06D6-\u06ED\u06DE\u06E9\s]+/g, ' ').trim();
+            const key = `so-${surah.n}`;
+            if (usedKeys.has(key) && attempt < 24) continue;
+            usedKeys.add(key);
+
+            const usedFirst = new Set([firstNorm]);
+            const distPool = shuffle(QURAN_DATA.filter(s => s.n !== surah.n && s.juz === surah.juz))
+              .concat(shuffle(QURAN_DATA.filter(s => s.n !== surah.n && s.juz !== surah.juz)));
+            const distAyahs = [];
+            for (const ds of distPool) {
+              if (distAyahs.length >= 3) break;
+              const fa = ds.ayahs[0];
+              const fn = fa[3].replace(/[\u06D6-\u06ED\u06DE\u06E9\s]+/g, ' ').trim();
+              if (!usedFirst.has(fn)) {
+                usedFirst.add(fn);
+                distAyahs.push(fa);
+              }
+            }
+            if (distAyahs.length < 3) continue;
+            const options = shuffle([firstAyah, ...distAyahs]).map(a => ({
+              label: a[2],
+              clean: a[3],
+              ayahNum: a[1],
+              isCorrect: a[0] === firstAyah[0]
+            }));
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              hidePromptFrame: true,
+              promptAyahs: [firstAyah],
+              targetAyahs: [firstAyah],
+              options,
+              hintText: `هذه السورة في جزء ${juzName(surah.juz)} (${surah.type}) وتبدأ بـ: ${firstAyah[2].split(/\s+/).slice(0, 2).join(' ')} ...`,
+              instruction: `اختر الآية الأولى (مطلع) في ${cleanSurahTitle(surah.name)}:`
             };
           }
 
           if (type === 'missing_word') {
             const pIdx = randInt(0, len - 1);
             const ayah = surah.ayahs[pIdx];
-            const uthWords = ayah[2].split(/\s+/).filter(Boolean);
-            const clnWords = ayah[3].split(/\s+/).filter(Boolean);
+            const uthWords = ayah[2].split(/\s+/).filter(w => w && normalizeArabic(w).length > 0);
+            const clnWords = ayah[3].split(/\s+/).filter(w => w && normalizeArabic(w).length > 0);
             if (uthWords.length < 3 || uthWords.length !== clnWords.length) continue;
             const eligible = clnWords.map((w, i) => ({ w, i })).filter(x => x.w.length >= 3);
             if (!eligible.length) continue;
@@ -2523,8 +2987,8 @@
             const wordMap = new Map();
             const addWords = s => {
               s.ayahs.forEach(a => {
-                const uw = a[2].split(/\s+/).filter(Boolean);
-                const cw = a[3].split(/\s+/).filter(Boolean);
+                const uw = a[2].split(/\s+/).filter(w => w && normalizeArabic(w).length > 0);
+                const cw = a[3].split(/\s+/).filter(w => w && normalizeArabic(w).length > 0);
                 if (uw.length !== cw.length) return;
                 cw.forEach((w, idx) => {
                   const nw = normalizeArabic(w);
@@ -2652,6 +3116,7 @@
         quizScreen.classList.add('hidden');
         resultsScreen.classList.add('hidden');
         setupScreen.classList.remove('hidden');
+        refreshWeakBanner();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2663,10 +3128,10 @@
       function applyAudioOnlyUI() {
         const q = state.questions[state.idx];
         if (!q || q.hidePromptFrame || q.type === 'missing_word') return;
-        const hideNow = state.audioOnly && !state.currentAnswered;
+        const hideNow = Boolean((state.audioOnly || q.forceHidePromptText) && !state.currentAnswered);
         $('ayahDisplayWrap').classList.toggle('hidden', hideNow);
         $('ayahHiddenMsg').classList.toggle('hidden', !hideNow);
-        $('toggleRevealAyahBtn').classList.toggle('hidden', !hideNow);
+        $('toggleRevealAyahBtn').classList.toggle('hidden', Boolean(!hideNow || q.forceHidePromptText));
       }
 
       $('toggleRevealAyahBtn').addEventListener('click', () => {
@@ -2699,7 +3164,7 @@
         updateScoreBadge();
 
         $('qTypeBadge').textContent = TYPE_LABELS[q.type] || q.type;
-        $('qSurahTag').textContent = q.hideSurahTag ? `جزء ${surahByNum.get(q.surahNum).juz === 30 ? 'عمّ' : 'تبارك'}` : q.surahName;
+        $('qSurahTag').textContent = q.hideSurahTag ? `جزء ${juzName(surahByNum.get(q.surahNum).juz)}` : q.surahName;
         $('qInstruction').textContent = q.instruction;
 
         $('hintBox').classList.add('hidden');
@@ -2807,7 +3272,37 @@
         }
       });
 
-      // ---------- Recitation UI ----------
+      // ---------- Recitation UI & Fixed Speech-to-Text Engine ----------
+      function setMicLiveBadge(listening, text) {
+        const b = $('micLiveBadge');
+        if (!b) return;
+        b.classList.toggle('listening', !!listening);
+        b.innerHTML = `<span class="mic-live-dot"></span>${escapeHtml(text || (listening ? 'التحويل النصي نشط' : 'غير نشط'))}`;
+      }
+
+      function showRecError(msg, offerSwitchToTextOnly) {
+        const eb = $('recErrorBox');
+        if (!eb) return;
+        eb.innerHTML = escapeHtml(msg) + (offerSwitchToTextOnly
+          ? ` <button type="button" class="btn btn-sm btn-primary" id="switchTextOnlyQuickBtn" style="margin-top:8px;">التبديل إلى وضع التحويل النصي فقط (موصى به)</button>`
+          : '');
+        eb.classList.remove('hidden');
+        const sw = $('switchTextOnlyQuickBtn');
+        if (sw) {
+          sw.addEventListener('click', () => {
+            stopRecording(false);
+            updateMicUI(false);
+            state.recMode = 'text_only';
+            savePrefs();
+            document.querySelectorAll('.rec-mode-pill').forEach(p => {
+              p.classList.toggle('active', p.dataset.recmode === 'text_only');
+            });
+            eb.classList.add('hidden');
+            showToast('تم التبديل لوضع التحويل النصي فقط — اضغط المايك الآن');
+          });
+        }
+      }
+
       function renderReciteUI(area, q) {
         const supported = !!SpeechRecognitionAPI;
         state.recState.manualMode = !supported;
@@ -2816,7 +3311,7 @@
           <div class="recite-panel">
             <div class="recite-toolbar">
               <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">
-                ${supported ? 'جاهز للتسميع بالصوت أو الكتابة' : 'التعرف الصوتي غير مدعوم في هذا المتصفح — يمكنك الكتابة أو التسجيل للمراجعة'}
+                ${supported ? 'جاهز للتسميع وتحويل صوتك لنص مباشرة' : 'المتصفح الحالي لا يدعم تحويل الصوت لنص — افتحه في Chrome أو اكتب إجابتك'}
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 ${supported ? `
@@ -2826,12 +3321,29 @@
                   </select>
                 ` : ''}
                 <button type="button" class="btn btn-sm" id="toggleManualBtn">
-                  ${state.recState.manualMode ? 'العودة للمايك' : 'كتابة الإجابة يدوياً'}
+                  ${state.recState.manualMode ? 'العودة للمايك' : 'كتابة / تعديل يدوياً'}
                 </button>
               </div>
             </div>
 
+            ${isInAppWebView ? `
+              <div class="webview-tip">
+                <strong>تنبيه مهم:</strong> يبدو أنك فتحت الاختبار داخل تطبيق (مثل واتساب). لكي يعمل <strong>تحويل الصوت إلى نص</strong> بثبات، اضغط القائمة (⋮) بالأعلى واختر <strong>«فتح في المتصفح» (Chrome)</strong>.
+              </div>
+            ` : ''}
+
             <div id="voiceInputWrap" class="${state.recState.manualMode ? 'hidden' : ''}">
+              ${supported ? `
+                <div class="rec-mode-pills">
+                  <button type="button" class="rec-mode-pill ${state.recMode === 'text_only' ? 'active' : ''}" data-recmode="text_only">
+                    تحويل صوتي لنص فقط (الأضمن للموبايل)
+                  </button>
+                  <button type="button" class="rec-mode-pill ${state.recMode === 'both' ? 'active' : ''}" data-recmode="both">
+                    تحويل لنص + تسجيل صوتك (للكمبيوتر)
+                  </button>
+                </div>
+              ` : ''}
+
               <div class="recite-center">
                 <button type="button" class="mic-btn" id="micBtn" aria-label="ابدأ أو أوقف التسجيل">
                   <svg id="micIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2845,10 +3357,17 @@
                   </svg>
                 </button>
                 <div class="mic-status" id="micStatus">اضغط على الميكروفون وابدأ التسميع بهدوء</div>
-                <div class="mic-timer hidden" id="micTimer">0:00</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+                  <span class="mic-live-badge" id="micLiveBadge"><span class="mic-live-dot"></span>غير نشط</span>
+                  <span class="mic-timer hidden" id="micTimer">0:00</span>
+                </div>
               </div>
 
-              <div class="live-transcript placeholder" id="liveTranscript">سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...</div>
+              <div class="transcript-head">
+                <strong>النص الملتقط من صوتك:</strong>
+                <button type="button" class="btn btn-sm btn-ghost" id="editTranscriptBtn" style="padding:2px 8px;font-size:0.78rem;">تعديل النص</button>
+              </div>
+              <div class="live-transcript placeholder" id="liveTranscript">سيظهر هنا كلامك مكتوباً أثناء تلاوتك...</div>
               <div id="recErrorBox" class="audio-error hidden"></div>
             </div>
 
@@ -2858,32 +3377,83 @@
 
             <div class="recite-actions">
               <button type="button" class="btn btn-primary" id="checkReciteBtn">فحص وتصحيح الإجابة</button>
-              <button type="button" class="btn btn-sm btn-ghost" id="clearReciteBtn">إعادة المحاولة</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="clearReciteBtn">مسح وإعادة</button>
             </div>
           </div>
         `;
 
         const langSel = $('speechLangSelect');
         if (langSel) {
-          langSel.addEventListener('change', e => { state.speechLang = e.target.value; savePrefs(); });
+          langSel.addEventListener('change', e => {
+            state.speechLang = e.target.value;
+            savePrefs();
+            if (state.recState.recording) {
+              stopRecording(false);
+              updateMicUI(false);
+              $('micStatus').textContent = 'تم تغيير اللغة — اضغط المايك لبدء التسميع باللغة الجديدة';
+            }
+          });
+        }
+
+        area.querySelectorAll('.rec-mode-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            if (state.recState.recording) {
+              stopRecording(false);
+              updateMicUI(false);
+            }
+            state.recMode = pill.dataset.recmode;
+            savePrefs();
+            area.querySelectorAll('.rec-mode-pill').forEach(p => p.classList.toggle('active', p === pill));
+            const eb = $('recErrorBox');
+            if (eb) eb.classList.add('hidden');
+            $('micStatus').textContent = state.recMode === 'text_only'
+              ? 'وضع التحويل النصي جاهز — اضغط المايك وابدأ التسميع'
+              : 'وضع النص + تسجيل الصوت جاهز — اضغط المايك وابدأ التسميع';
+          });
+        });
+
+        function switchToManual(prefill) {
+          stopRecording(false);
+          updateMicUI(false);
+          state.recState.manualMode = true;
+          $('voiceInputWrap').classList.add('hidden');
+          $('manualInputWrap').classList.remove('hidden');
+          $('toggleManualBtn').textContent = 'العودة للمايك';
+          const mt = $('manualTextInput');
+          if (mt && prefill) { mt.value = prefill; mt.focus(); }
         }
 
         $('toggleManualBtn').addEventListener('click', () => {
-          stopRecording(false);
-          updateMicUI(false);
-          state.recState.manualMode = !state.recState.manualMode;
-          $('voiceInputWrap').classList.toggle('hidden', state.recState.manualMode);
-          $('manualInputWrap').classList.toggle('hidden', !state.recState.manualMode);
-          $('toggleManualBtn').textContent = state.recState.manualMode ? 'العودة للمايك' : 'كتابة الإجابة يدوياً';
+          if (!state.recState.manualMode) {
+            switchToManual(getFullTranscript());
+          } else {
+            const mt = $('manualTextInput');
+            if (mt && mt.value.trim()) state.recState.committedText = mt.value.trim();
+            state.recState.manualMode = false;
+            $('voiceInputWrap').classList.remove('hidden');
+            $('manualInputWrap').classList.add('hidden');
+            $('toggleManualBtn').textContent = 'كتابة / تعديل يدوياً';
+            updateTranscriptDisplay();
+          }
         });
+
+        const editBtn = $('editTranscriptBtn');
+        if (editBtn) {
+          editBtn.addEventListener('click', () => switchToManual(getFullTranscript()));
+        }
 
         const micBtn = $('micBtn');
         if (micBtn) {
           micBtn.addEventListener('click', () => {
             if (state.recState.recording) {
-              stopRecording(false);
-              updateMicUI(false);
-              $('micStatus').textContent = 'تم إيقاف التسجيل — اضغط «فحص وتصحيح الإجابة» أو سجّل مرة أخرى';
+              stopRecordingFlush().then(() => {
+                updateMicUI(false);
+                updateTranscriptDisplay();
+                const hasText = !!getFullTranscript();
+                $('micStatus').textContent = hasText
+                  ? 'تم إيقاف التسجيل — اضغط «فحص وتصحيح الإجابة» أو اضغط المايك لإكمال التلاوة'
+                  : 'لم يُلتقط نص — تأكد من اختيار «تحويل صوتي لنص فقط» وحاول التلاوة بصوت أوضح';
+              });
             } else {
               startRecording();
             }
@@ -2892,16 +3462,20 @@
 
         $('clearReciteBtn').addEventListener('click', () => {
           stopRecording(true);
-          state.recState.finalText = '';
+          state.recState.committedText = '';
+          state.recState.sessionFinal = '';
           state.recState.interimText = '';
           state.recState.seconds = 0;
+          state.recState.audioStarted = false;
+          state.recState.gotAnyResult = false;
           updateMicUI(false);
-          const lt = $('liveTranscript');
-          if (lt) { lt.textContent = 'سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...'; lt.classList.add('placeholder'); }
+          updateTranscriptDisplay();
           const mt = $('manualTextInput');
           if (mt) mt.value = '';
           const eb = $('recErrorBox');
           if (eb) eb.classList.add('hidden');
+          const ms = $('micStatus');
+          if (ms) ms.textContent = 'اضغط على الميكروفون وابدأ التسميع بهدوء';
         });
 
         $('checkReciteBtn').addEventListener('click', () => evaluateRecitation(q));
@@ -2919,46 +3493,168 @@
       function updateTranscriptDisplay() {
         const lt = $('liveTranscript');
         if (!lt) return;
-        const f = state.recState.finalText.trim();
-        const it = state.recState.interimText.trim();
-        if (!f && !it) {
-          lt.textContent = 'سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...';
+        const confirmed = [state.recState.committedText, state.recState.sessionFinal]
+          .map(x => (x || '').trim()).filter(Boolean).join(' ');
+        const it = (state.recState.interimText || '').trim();
+        if (!confirmed && !it) {
+          lt.textContent = 'سيظهر هنا كلامك مكتوباً أثناء تلاوتك...';
           lt.classList.add('placeholder');
           return;
         }
         lt.classList.remove('placeholder');
-        lt.innerHTML = `${escapeHtml(f)}${it ? ` <span class="transcript-interim">${escapeHtml(it)}</span>` : ''}`;
+        lt.innerHTML = `${escapeHtml(confirmed)}${it ? ` <span class="transcript-interim">${escapeHtml(it)}</span>` : ''}`;
       }
 
-      async function startRecording() {
+      function startSpeechInstance() {
+        const rs = state.recState;
+        if (!SpeechRecognitionAPI || !rs.recording) return false;
+        try {
+          const rec = new SpeechRecognitionAPI();
+          rec.lang = state.speechLang || 'ar-SA';
+          // Android Chrome duplicates phrases with continuous=true; false + clean commit/restart works much better
+          rec.continuous = !isAndroid;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+
+          rec.onaudiostart = () => {
+            rs.audioStarted = true;
+            rs.emptyRestarts = 0;
+            clearTimeout(rs.watchdogId);
+            setMicLiveBadge(true, 'يستمع الآن');
+            const ms = $('micStatus');
+            if (ms && rs.recording) ms.textContent = 'الميكروفون يستمع — اتلُ الآن بصوت واضح';
+          };
+
+          rec.onspeechstart = () => {
+            rs.audioStarted = true;
+            setMicLiveBadge(true, 'يلتقط التلاوة...');
+          };
+
+          rec.onresult = event => {
+            let finalAcc = '';
+            let interimAcc = '';
+            for (let i = 0; i < event.results.length; i++) {
+              const res = event.results[i];
+              const tr = (res[0] && res[0].transcript) ? res[0].transcript : '';
+              if (res.isFinal) finalAcc += tr + ' ';
+              else interimAcc += tr + ' ';
+            }
+            rs.sessionFinal = finalAcc.trim();
+            rs.interimText = interimAcc.trim();
+            if (rs.sessionFinal || rs.interimText) {
+              rs.gotAnyResult = true;
+              rs.emptyRestarts = 0;
+            }
+            updateTranscriptDisplay();
+          };
+
+          rec.onerror = e => {
+            const err = e && e.error ? e.error : 'unknown';
+            if (err === 'no-speech') return;
+            if (err === 'aborted' && !rs.recording) return;
+
+            const fatal = ['not-allowed', 'service-not-allowed', 'language-not-supported'].includes(err);
+            if (fatal) rs.fatalError = true;
+
+            const msgs = {
+              'not-allowed': 'تم رفض إذن الميكروفون — افتح إعدادات المتصفح واسمح للموقع باستخدام الميكروفون.',
+              'service-not-allowed': 'خدمة التعرف الصوتي محظورة في هذا المتصفح — جرّب الفتح في Chrome.',
+              'network': 'تحتاج خدمة تحويل الصوت لنص إلى اتصال مستقر بالإنترنت.',
+              'audio-capture': state.recMode === 'both'
+                ? 'تعذّر تشغيل التحويل النصي لأن مسجّل الصوت حجز الميكروفون على هذا الجهاز.'
+                : 'لم يُعثر على ميكروفون متاح أو هناك تطبيق آخر يستخدمه.',
+              'language-not-supported': 'اللغة العربية غير مفعلة للتعرف الصوتي على هذا الجهاز — جرّب التبديل بين ar-SA و ar-EG.',
+              'aborted': state.recMode === 'both'
+                ? 'توقف التحويل النصي بسبب تعارض الميكروفون مع التسجيل الصوتي.'
+                : 'توقف التعرف الصوتي مؤقتاً — اضغط المايك للمحاولة مجدداً.'
+            };
+            showRecError(msgs[err] || `تعذّر تحويل الصوت (${err}) — يمكنك الكتابة يدوياً أو إعادة المحاولة.`, state.recMode === 'both' && (err === 'audio-capture' || err === 'aborted'));
+            if (fatal) {
+              stopRecording(false);
+              updateMicUI(false);
+              const ms = $('micStatus');
+              if (ms) ms.textContent = 'توقف الميكروفون — راجع الرسالة بالأسفل';
+            }
+          };
+
+          rec.onend = () => {
+            const hadText = !!(rs.sessionFinal || rs.interimText);
+            commitSessionText();
+            updateTranscriptDisplay();
+            if (!rs.recording || rs.fatalError) {
+              setMicLiveBadge(false);
+              return;
+            }
+            if (!hadText) rs.emptyRestarts++;
+            if (rs.emptyRestarts >= 5 && !rs.gotAnyResult) {
+              stopRecording(false);
+              updateMicUI(false);
+              showRecError(
+                state.recMode === 'both'
+                  ? 'لم يلتقط المحوّل النصي أي كلام أثناء التسجيل الصوتي — جرّب التبديل إلى «تحويل صوتي لنص فقط».'
+                  : 'لم يُلتقط كلام واضح — تأكد من رفع صوتك وعدم وجود كتم للميكروفون، أو جرّب تبديل اللهجة (ar-SA / ar-EG).',
+                state.recMode === 'both'
+              );
+              return;
+            }
+            // Restart seamlessly after brief tick
+            setTimeout(() => {
+              if (rs.recording && !rs.fatalError) startSpeechInstance();
+            }, isAndroid ? 160 : 80);
+          };
+
+          rs.recognition = rec;
+          rec.start();
+          return true;
+        } catch (err) {
+          rs.fatalError = true;
+          showRecError(
+            `لم يبدأ محرّك تحويل الصوت لنص (${err && err.name ? err.name : 'error'}). يمكنك استخدام وضع «تحويل صوتي لنص فقط» أو الكتابة يدوياً.`,
+            state.recMode === 'both'
+          );
+          return false;
+        }
+      }
+
+      function startRecording() {
         stopAudio(); // Avoid mic picking up sheikh audio
         const eb = $('recErrorBox');
         if (eb) eb.classList.add('hidden');
 
         const rs = state.recState;
+        // Append mode: preserve existing committedText so user can pause and resume reciting long verses!
         if (rs.audioUrl) { URL.revokeObjectURL(rs.audioUrl); rs.audioUrl = null; }
         rs.chunks = [];
-        rs.finalText = '';
+        rs.sessionFinal = '';
         rs.interimText = '';
-        rs.seconds = 0;
+        rs.audioStarted = false;
+        rs.fatalError = false;
+        rs.emptyRestarts = 0;
         rs.recording = true;
         updateMicUI(true);
         updateTranscriptDisplay();
-        $('micStatus').textContent = 'جارٍ الاستماع لتلاوتك... اضغط للإيقاف عند الانتهاء';
-        $('micTimer').textContent = '0:00';
+        setMicLiveBadge(false, 'جارٍ التهيئة...');
+        $('micStatus').textContent = 'جارٍ فتح الميكروفون...';
+        $('micTimer').textContent = `${Math.floor(rs.seconds / 60)}:${String(rs.seconds % 60).padStart(2, '0')}`;
         rs.timerId = setInterval(() => {
           rs.seconds++;
           const mt = $('micTimer');
           if (mt) mt.textContent = `${Math.floor(rs.seconds / 60)}:${String(rs.seconds % 60).padStart(2, '0')}`;
         }, 1000);
 
-        // Try MediaRecorder for self-playback
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // CRITICAL FIX: Start SpeechRecognition SYNCHRONOUSLY inside click handler BEFORE any await getUserMedia!
+        if (SpeechRecognitionAPI) {
+          startSpeechInstance();
+        } else {
+          showRecError('المتصفح الحالي لا يدعم تحويل الصوت لنص — استخدم Chrome أو اكتب إجابتك يدوياً.', false);
+        }
+
+        // Only start simultaneous MediaRecorder when user explicitly runs 'both' mode (desktop default)
+        if (state.recMode === 'both' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
             if (!rs.recording) { stream.getTracks().forEach(t => t.stop()); return; }
             rs.stream = stream;
-            if (window.MediaRecorder) {
+            try {
               const mr = new MediaRecorder(stream);
               mr.ondataavailable = e => { if (e.data && e.data.size > 0) rs.chunks.push(e.data); };
               mr.onstop = () => {
@@ -2969,114 +3665,82 @@
               };
               mr.start();
               rs.mediaRecorder = mr;
+            } catch {}
+          }).catch(() => {
+            // Do NOT kill SpeechRecognition if MediaRecorder fails; just inform gently
+            if (rs.recording && !rs.recognition) {
+              showRecError('تعذّر الوصول للميكروفون — اسمح بإذن الميكروفون أو استخدم الكتابة اليدوية.', false);
+              stopRecording(false);
+              updateMicUI(false);
             }
-          } catch (err) {
-            if (eb) {
-              eb.textContent = 'تعذّر الوصول للميكروفون — اسمح بإذن الميكروفون أو استخدم «كتابة الإجابة يدوياً».';
-              eb.classList.remove('hidden');
-            }
-            stopRecording(false);
-            updateMicUI(false);
-            $('micStatus').textContent = 'لا يوجد إذن للميكروفون';
-            return;
-          }
+          });
         }
 
-        // Start Web Speech API
+        // Watchdog: if after 3s in 'both' mode SpeechRecognition still hasn't fired onaudiostart, warn of mic contention
+        clearTimeout(rs.watchdogId);
         if (SpeechRecognitionAPI) {
-          try {
-            const rec = new SpeechRecognitionAPI();
-            rec.lang = state.speechLang || 'ar-SA';
-            rec.continuous = true;
-            rec.interimResults = true;
-            rec.onresult = event => {
-              let finalAcc = '';
-              let interimAcc = '';
-              for (let i = 0; i < event.results.length; i++) {
-                const tr = event.results[i][0].transcript;
-                if (event.results[i].isFinal) finalAcc += tr + ' ';
-                else interimAcc += tr + ' ';
-              }
-              rs.finalText = finalAcc.trim();
-              rs.interimText = interimAcc.trim();
-              updateTranscriptDisplay();
-            };
-            rec.onerror = e => {
-              if (e.error === 'no-speech') return;
-              if (eb) {
-                const msgs = {
-                  'not-allowed': 'تم رفض إذن الميكروفون من المتصفح.',
-                  'network': 'خطأ في اتصال خدمة التعرف الصوتي — تحقق من الإنترنت.',
-                  'audio-capture': 'لم يُعثر على ميكروفون متصل.'
-                };
-                eb.textContent = msgs[e.error] || `تنبيه التعرف الصوتي: ${e.error}`;
-                eb.classList.remove('hidden');
-              }
-            };
-            rec.onend = () => {
-              if (rs.recording) {
-                try { rec.start(); } catch {}
-              }
-            };
-            rec.start();
-            rs.recognition = rec;
-          } catch {}
+          rs.watchdogId = setTimeout(() => {
+            if (rs.recording && !rs.audioStarted && !rs.gotAnyResult) {
+              showRecError(
+                state.recMode === 'both'
+                  ? 'يبدو أن مسجّل الصوت يحجز الميكروفون ويمنع تحويل كلامك لنص على هذا الجهاز.'
+                  : 'لم يستجب الميكروفون بعد — تأكد من السماح بإذن الميكروفون في المتصفح والاتصال بالإنترنت.',
+                state.recMode === 'both'
+              );
+            }
+          }, 3000);
         }
       }
 
-      function evaluateRecitation(q) {
+      async function evaluateRecitation(q) {
         if (state.currentAnswered) return;
         const rs = state.recState;
-        const wasRecording = rs.recording;
-        stopRecording(false);
+        await stopRecordingFlush();
         updateMicUI(false);
+        updateTranscriptDisplay();
 
-        const waitMs = wasRecording ? 250 : 0; // allow MediaRecorder final chunk
-        setTimeout(() => {
-          const manualInput = $('manualTextInput');
-          const spokenText = rs.manualMode
-            ? (manualInput ? manualInput.value.trim() : '')
-            : (rs.finalText + ' ' + rs.interimText).trim();
+        const manualInput = $('manualTextInput');
+        const spokenText = rs.manualMode
+          ? (manualInput ? manualInput.value.trim() : '')
+          : getFullTranscript();
 
-          if (!spokenText && !rs.audioUrl) {
-            showToast('سجّل تلاوتك أولاً أو اكتب الآيات ثم اضغط فحص الإجابة');
-            return;
-          }
+        if (!spokenText && !rs.audioUrl) {
+          showToast('سجّل تلاوتك أولاً أو اكتب الآيات ثم اضغط فحص الإجابة');
+          return;
+        }
 
-          const expectedClean = q.targetAyahs.map(a => a[3]).join(' ');
-          const expectedUth = q.targetAyahs.map(a => a[2]).join(' ');
-          const cmp = compareRecitation(expectedClean, spokenText, expectedUth);
+        const expectedClean = q.targetAyahs.map(a => a[3]).join(' ');
+        const expectedUth = q.targetAyahs.map(a => a[2]).join(' ');
+        const cmp = compareRecitation(expectedClean, spokenText, expectedUth);
 
-          let status = 'wrong';
-          let rawScore = 0;
-          if (!spokenText && rs.audioUrl) {
-            status = 'partial';
-            rawScore = 0.5;
-          } else if (cmp.accuracy >= 85) {
-            status = 'correct';
-            rawScore = 1;
-          } else if (cmp.accuracy >= 55) {
-            status = 'partial';
-            rawScore = 0.5;
-          }
+        let status = 'wrong';
+        let rawScore = 0;
+        if (!spokenText && rs.audioUrl) {
+          status = 'partial';
+          rawScore = 0.5;
+        } else if (cmp.accuracy >= 85) {
+          status = 'correct';
+          rawScore = 1;
+        } else if (cmp.accuracy >= 55) {
+          status = 'partial';
+          rawScore = 0.5;
+        }
 
-          finalizeQuestion(q, {
-            status,
-            rawScore,
-            accuracy: spokenText ? cmp.accuracy : null,
-            tokens: spokenText ? cmp.tokens : [],
-            userText: spokenText,
-            userAudioUrl: rs.audioUrl,
-            autoNote: !spokenText && rs.audioUrl
-              ? 'تم حفظ تسجيلك الصوتي للمراجعة — قارنه بتلاوة القارئ واعتمد درجتك بالأسفل'
-              : `نسبة التطابق اللفظي التقريبية: ${cmp.accuracy}%`
-          });
+        finalizeQuestion(q, {
+          status,
+          rawScore,
+          accuracy: spokenText ? cmp.accuracy : null,
+          tokens: spokenText ? cmp.tokens : [],
+          userText: spokenText,
+          userAudioUrl: rs.audioUrl,
+          autoNote: !spokenText && rs.audioUrl
+            ? 'تم حفظ تسجيلك الصوتي للمراجعة — قارنه بتلاوة القارئ واعتمد درجتك بالأسفل'
+            : `نسبة التطابق اللفظي التقريبية: ${cmp.accuracy}%`
+        });
 
-          // Disable inputs after grading
-          const panel = $('interactionArea').querySelector('.recite-panel');
-          if (panel) panel.classList.add('hidden');
-          renderFeedbackPanel(q, { showDiff: true, showAudioCompare: true, showOverride: true });
-        }, waitMs);
+        const panel = $('interactionArea').querySelector('.recite-panel');
+        if (panel) panel.classList.add('hidden');
+        renderFeedbackPanel(q, { showDiff: true, showAudioCompare: true, showOverride: true });
       }
 
       // ---------- MCQ UI ----------
@@ -3092,7 +3756,7 @@
           btn.dataset.idx = i;
           btn.innerHTML = `
             <span class="option-key">${AR_KEYS[i] || i + 1}</span>
-            <span class="option-content ${opt.isUiText ? '' : 'quran'}">${escapeHtml(opt.label)}</span>
+            <span class="option-content ${opt.isUiText ? '' : ('quran' + (opt.label.length > 105 ? ' long-ayah' : ''))}">${escapeHtml(opt.label)}</span>
           `;
           btn.addEventListener('click', () => {
             if (state.currentAnswered) return;
@@ -3150,7 +3814,7 @@
               btn.type = 'button';
               btn.className = 'order-item';
               btn.disabled = state.currentAnswered;
-              btn.innerHTML = `<span class="order-badge">${pos + 1}</span><span class="option-content quran">${escapeHtml(ayah[2])}</span>`;
+              btn.innerHTML = `<span class="order-badge">${pos + 1}</span><span class="option-content quran${ayah[2].length > 105 ? ' long-ayah' : ''}">${escapeHtml(ayah[2])}</span>`;
               btn.addEventListener('click', () => {
                 if (state.currentAnswered) return;
                 state.selectedOrder.splice(pos, 1);
@@ -3168,7 +3832,7 @@
             btn.type = 'button';
             btn.className = 'order-item';
             btn.disabled = state.currentAnswered;
-            btn.innerHTML = `<span class="option-content quran">${escapeHtml(ayah[2])}</span>`;
+            btn.innerHTML = `<span class="option-content quran${ayah[2].length > 105 ? ' long-ayah' : ''}">${escapeHtml(ayah[2])}</span>`;
             btn.addEventListener('click', () => {
               if (state.currentAnswered) return;
               state.selectedOrder.push(ayah);
@@ -3473,7 +4137,7 @@
       $('backToHomeBtn').addEventListener('click', goHome);
       $('printResultBtn').addEventListener('click', () => window.print());
 
-      $('copySummaryBtn').addEventListener('click', async () => {
+      function buildResultSummaryText() {
         const qs = state.questions;
         const sumScore = qs.reduce((s, q) => s + (q.result ? q.result.score : 0), 0);
         const pct = Math.round((sumScore / qs.length) * 100);
@@ -3486,17 +4150,24 @@
         });
         sMap.forEach((v, k) => { if (v.s / v.c < 0.75) weak.push(k); });
 
-        const lines = [
-          '📖 نتيجة اختبار المحفّظ (جزء عمّ وتبارك)',
+        return [
+          '📖 نتيجة اختبار المحفّظ (قد سمع • تبارك • عمّ)',
           state.studentName ? `الطالب/ـة: ${state.studentName}` : null,
           `الدرجة: ${formatNum(sumScore)} / ${qs.length} (${pct}%)`,
           `التقدير: ${$('resultGrade').textContent}`,
           `الزمن: ${$('statTime').textContent}`,
           weak.length ? `سور تحتاج مراجعة: ${weak.join('، ')}` : 'ما شاء الله، لا توجد سور ضعيفة في هذا الاختبار!'
         ].filter(Boolean).join('\n');
+      }
 
+      $('shareWhatsappBtn').addEventListener('click', () => {
+        const url = 'https://wa.me/?text=' + encodeURIComponent(buildResultSummaryText());
+        window.open(url, '_blank', 'noopener');
+      });
+
+      $('copySummaryBtn').addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(lines);
+          await navigator.clipboard.writeText(buildResultSummaryText());
           showToast('تم نسخ ملخص النتيجة — يمكنك إرساله الآن');
         } catch {
           showToast('تعذّر النسخ التلقائي');
@@ -3517,6 +4188,14 @@
           box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:32px 10px;">لا توجد اختبارات سابقة محفوظة بعد.<br/>ابدأ أول اختبار وسيتم حفظ تقدمك تلقائياً في هذا المتصفح.</div>';
         } else {
           const avg = Math.round(hist.reduce((a, h) => a + h.pct, 0) / hist.length);
+          const dayKeys = new Set(hist.map(h => new Date(h.date).toISOString().slice(0, 10)));
+          let streak = 0;
+          const cursor = new Date();
+          if (!dayKeys.has(cursor.toISOString().slice(0, 10))) cursor.setDate(cursor.getDate() - 1);
+          while (dayKeys.has(cursor.toISOString().slice(0, 10))) {
+            streak++;
+            cursor.setDate(cursor.getDate() - 1);
+          }
           const agg = new Map();
           hist.forEach(h => {
             (h.surahs || []).forEach(s => {
@@ -3535,6 +4214,7 @@
             <div class="result-stats" style="margin-top:0;margin-bottom:16px;">
               <div class="r-stat"><strong>${hist.length}</strong><span>اختبارات منجزة</span></div>
               <div class="r-stat"><strong style="color:var(--primary);">${avg}%</strong><span>متوسط الدرجات</span></div>
+              <div class="r-stat"><strong style="color:var(--gold);">${streak}</strong><span>أيام مواظبة</span></div>
             </div>
             ${weakSurahs.length ? `
               <div style="margin-bottom:16px;">
