@@ -1,0 +1,3596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار المحفّظ | جزء عمّ وتبارك</title>
+  <meta name="description" content="اختبار تفاعلي لحفظ القرآن الكريم في جزء عمّ وتبارك بأسلوب المحفّظ: تسميع صوتي، مقارنة بالكلمة، استماع للتلاوة الصحيحة، وأسئلة متنوعة." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c3a'/%3E%3Cpath d='M16 21a5 5 0 0 1 5-5h9a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H21a5 5 0 0 1-5-5V21Z' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M48 21a5 5 0 0 0-5-5h-9a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h10a5 5 0 0 0 5-5V21Z' fill='none' stroke='%23e6cf98' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f4ea;
+      --bg-subtle: #f1ebdc;
+      --surface: #ffffff;
+      --surface-alt: #fcfaf4;
+      --border: #e2d9c2;
+      --border-strong: #cfc2a3;
+      --text: #1c2822;
+      --text-muted: #58665f;
+      --text-soft: #7b8881;
+      --primary: #0f5c3a;
+      --primary-hover: #0a462b;
+      --primary-soft: #e6f2ec;
+      --primary-border: #b8dac9;
+      --gold: #a97a24;
+      --gold-soft: #faf2df;
+      --gold-border: #e6cf98;
+      --success: #157347;
+      --success-soft: #e6f5ed;
+      --success-border: #a9dec2;
+      --warn: #a16207;
+      --warn-soft: #fef6df;
+      --warn-border: #f0d78e;
+      --danger: #b42318;
+      --danger-soft: #fdeceb;
+      --danger-border: #f5c1bc;
+      --shadow-sm: 0 2px 10px rgba(24, 41, 33, 0.05);
+      --shadow-md: 0 12px 32px rgba(24, 41, 33, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-ui: 'Tajawal', 'Segoe UI', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-quran: 'Amiri Quran', 'Amiri', 'KFGQPC Uthman Taha Naskh', 'Scheherazade New', 'Traditional Arabic', 'Noto Naskh Arabic', serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1612;
+      --bg-subtle: #121f19;
+      --surface: #15241d;
+      --surface-alt: #192b22;
+      --border: #273d32;
+      --border-strong: #375445;
+      --text: #f0ebe0;
+      --text-muted: #b4c2ba;
+      --text-soft: #85968d;
+      --primary: #2ca46f;
+      --primary-hover: #36ba80;
+      --primary-soft: rgba(44, 164, 111, 0.14);
+      --primary-border: rgba(44, 164, 111, 0.35);
+      --gold: #d6a94e;
+      --gold-soft: rgba(214, 169, 78, 0.12);
+      --gold-border: rgba(214, 169, 78, 0.32);
+      --success: #36bd7f;
+      --success-soft: rgba(54, 189, 127, 0.14);
+      --success-border: rgba(54, 189, 127, 0.35);
+      --warn: #e5b84f;
+      --warn-soft: rgba(229, 184, 79, 0.14);
+      --warn-border: rgba(229, 184, 79, 0.35);
+      --danger: #f07167;
+      --danger-soft: rgba(240, 113, 103, 0.14);
+      --danger-border: rgba(240, 113, 103, 0.36);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at top right, rgba(169, 122, 36, 0.08), transparent 45%),
+        radial-gradient(ellipse at bottom left, rgba(15, 92, 58, 0.07), transparent 45%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 4px 18px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(15, 92, 58, 0.22);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      padding: 9px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(15, 92, 58, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(0.97);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .btn-warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-lg {
+      padding: 13px 26px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      text-align: center;
+      padding: 28px 16px 20px;
+      position: relative;
+    }
+
+    .hero-bismillah {
+      font-family: var(--font-quran);
+      font-size: clamp(1.55rem, 3.8vw, 2.2rem);
+      color: var(--gold);
+      margin: 0 0 8px;
+      line-height: 1.8;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+      font-weight: 800;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 600px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-pill strong {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    /* Section Headings */
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .section-label small {
+      font-weight: 500;
+      color: var(--text-soft);
+      font-size: 0.82rem;
+    }
+
+    .setup-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Text Input */
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--surface);
+    }
+
+    /* Choice Segmented Grids */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .choice-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-grid.compact {
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+
+    .choice-grid.compact.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .choice-grid.compact.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.16s ease;
+    }
+
+    .choice-card:hover {
+      border-color: var(--primary-border);
+      background: var(--surface);
+    }
+
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary-border);
+    }
+
+    .choice-card .c-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .choice-card.selected .c-title {
+      color: var(--primary);
+    }
+
+    .choice-card .c-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Surah Picker */
+    .surah-picker {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--surface-alt);
+      margin-top: 10px;
+    }
+
+    .picker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .picker-group-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 10px 0 8px;
+    }
+
+    .picker-group-title:first-of-type {
+      margin-top: 2px;
+    }
+
+    .surah-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .surah-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .surah-chip:hover {
+      border-color: var(--primary-border);
+    }
+
+    .surah-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .notice-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .notice-box svg {
+      flex-shrink: 0;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .start-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .start-summary {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .start-summary strong {
+      color: var(--text);
+    }
+
+    /* Quiz Header & Progress */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-counter {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+
+    .q-score-badge {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.83rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--primary));
+      transition: width 0.35s ease;
+    }
+
+    /* Question Card */
+    .q-card {
+      padding: 26px;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .q-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .q-surah-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .q-instruction {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 16px;
+      color: var(--text);
+    }
+
+    /* Quran Verse Display Frame */
+    .ayah-frame {
+      position: relative;
+      background: var(--surface-alt);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 24px 22px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .ayah-frame::before {
+      content: "﴿";
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-family: var(--font-quran);
+      font-size: 1.6rem;
+      color: var(--gold);
+      opacity: 0.55;
+      line-height: 1;
+    }
+
+    .ayah-frame::after {
+      content: "﴾";
+      position: absolute;
+      bottom: 8px;
+      left: 14px;
+      font-family: var(--font-quran);
+      font-size: 1.6rem;
+      color: var(--gold);
+      opacity: 0.55;
+      line-height: 1;
+    }
+
+    .ayah-text {
+      font-family: var(--font-quran);
+      font-size: clamp(1.5rem, 3.6vw, 2.05rem);
+      line-height: 2.1;
+      color: var(--text);
+      margin: 0;
+      word-spacing: 2px;
+    }
+
+    .ayah-num {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      border-radius: 999px;
+      padding: 0 7px;
+      line-height: 1.65;
+      margin: 0 4px;
+      vertical-align: middle;
+    }
+
+    .ayah-blank {
+      display: inline-block;
+      min-width: 96px;
+      padding: 0 12px;
+      margin: 0 6px;
+      border-bottom: 2.5px dashed var(--primary);
+      color: var(--primary);
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 700;
+      vertical-align: baseline;
+    }
+
+    .ayah-hidden-msg {
+      padding: 12px 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .ayah-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .range-target-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .range-target-box .ayah-text {
+      font-size: clamp(1.25rem, 2.8vw, 1.55rem);
+      line-height: 1.95;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    .hint-box {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-box .ayah-text {
+      font-size: 1.35rem;
+      line-height: 1.7;
+      color: var(--gold);
+    }
+
+    /* Voice Recitation Panel */
+    .recite-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .recite-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .recite-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .mic-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(15, 92, 58, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+      position: relative;
+    }
+
+    .mic-btn:hover:not(:disabled) {
+      transform: scale(1.04);
+    }
+
+    .mic-btn.recording {
+      background: linear-gradient(145deg, #c92a2a, #a61e1e);
+      box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.5);
+      animation: pulse-ring 1.4s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.48); }
+      70% { box-shadow: 0 0 0 18px rgba(201, 42, 42, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(201, 42, 42, 0); }
+    }
+
+    .mic-status {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .mic-timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .live-transcript {
+      width: 100%;
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.08rem;
+      line-height: 1.9;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .live-transcript.placeholder {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+
+    .transcript-interim {
+      color: var(--text-soft);
+    }
+
+    .manual-area {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .manual-area textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+    }
+
+    .manual-area textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .recite-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Word Diff Tokens */
+    .diff-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      line-height: 1.9;
+    }
+
+    .word-tok {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9px;
+      font-family: var(--font-quran);
+      font-size: 1.32rem;
+      line-height: 1.6;
+      border: 1px solid transparent;
+    }
+
+    .word-tok small {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    .word-tok.match {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .word-tok.close {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .word-tok.miss {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* MCQ Options */
+    .options-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .options-list.grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .option-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .option-content {
+      flex: 1;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .option-content.quran {
+      font-family: var(--font-quran);
+      font-size: 1.4rem;
+      font-weight: 400;
+      line-height: 1.9;
+    }
+
+    .option-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    /* Order Ayahs */
+    .order-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 70px;
+      background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+
+    .order-zone-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .order-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: right;
+      margin-bottom: 8px;
+      transition: all 0.14s ease;
+    }
+
+    .order-item:last-child { margin-bottom: 0; }
+
+    @media (hover: hover) {
+      .order-item:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+    }
+
+    .order-item .option-content.quran {
+      font-size: 1.32rem;
+    }
+
+    .order-badge {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .order-item.correct { border-color: var(--success); background: var(--success-soft); }
+    .order-item.wrong { border-color: var(--danger); background: var(--danger-soft); }
+
+    /* Feedback Panel */
+    .feedback-panel {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .feedback-panel.correct {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .feedback-panel.partial {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .feedback-panel.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .feedback-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .feedback-panel.correct .feedback-title { color: var(--success); }
+    .feedback-panel.partial .feedback-title { color: var(--warn); }
+    .feedback-panel.wrong .feedback-title { color: var(--danger); }
+
+    .correct-ayah-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .correct-ayah-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+    .correct-ayah-box .ayah-text {
+      font-size: clamp(1.3rem, 3vw, 1.65rem);
+      line-height: 2;
+    }
+
+    .audio-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .audio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .audio-card-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-card audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .override-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .audio-error {
+      font-size: 0.82rem;
+      color: var(--danger);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Results Screen */
+    .result-hero {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+
+    .score-ring {
+      width: 132px;
+      height: 132px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--pct, 0) * 1%), var(--bg-subtle) 0);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .score-ring::before {
+      content: "";
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: var(--surface);
+      position: absolute;
+    }
+
+    .score-ring-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .score-ring-pct {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .score-ring-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-grade {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+
+    .result-msg {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 4px auto 0;
+      font-size: 0.96rem;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .r-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 10px;
+    }
+
+    .r-stat strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .r-stat span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .surah-breakdown {
+      display: grid;
+      gap: 10px;
+    }
+
+    .surah-bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 56px;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .surah-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .surah-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+
+    .review-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-pill.correct { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .status-pill.partial { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .status-pill.wrong { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* History Drawer / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 22, 17, 0.56);
+      backdrop-filter: blur(3px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .history-entry {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #182a21;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .app-shell { padding: 10px 12px 36px; }
+      .choice-grid.cols-4, .choice-grid.cols-3, .choice-grid.compact.cols-4 { grid-template-columns: repeat(2, 1fr); }
+      .choice-grid.compact.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .card, .q-card { padding: 16px; }
+      .two-col { grid-template-columns: 1fr; }
+      .options-list.grid-2 { grid-template-columns: 1fr; }
+      .surah-bar-row { grid-template-columns: 95px 1fr 48px; gap: 8px; font-size: 0.84rem; }
+      .brand-sub { display: none; }
+      .hide-xs { display: none; }
+      .ayah-frame { padding: 20px 16px; }
+      .btn-lg { width: 100%; }
+      .start-bar { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Print Appreciation Certificate */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .topbar, .no-print, .app-footer, .modal-backdrop, .toast { display: none !important; }
+      .app-shell { max-width: 100%; padding: 0; }
+      .card, .result-hero { box-shadow: none !important; border: 1.5px solid #b8862d !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" title="العودة للرئيسية">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 15.5v-10Z"/>
+            <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14.5a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 15.5v-10Z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-title">اختبار المحفّظ</p>
+          <p class="brand-sub">جزء عمّ وتبارك • تسميع صوتي وأسئلة متنوعة</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="historyBtn" type="button" title="سجل الاختبارات والإحصاءات">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span class="hide-xs">سجل الحفظ</span>
+        </button>
+        <button class="btn btn-icon" id="themeBtn" type="button" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل الوضع">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main>
+      <!-- SCREEN 1: SETUP -->
+      <section id="setupScreen">
+        <div class="hero">
+          <p class="hero-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+          <h1>اختبر حفظك كأنك أمام المحفّظ</h1>
+          <p>تسميع صوتي مباشر من أي موضع في جزء عمّ وتبارك، مع مقارنة نصية بالكلمة، والاستماع للتلاوة الصحيحة، وأسئلة متنوعة لتثبيت الحفظ.</p>
+          <div class="hero-stats">
+            <span class="stat-pill"><strong>48</strong> سورة موثّقة</span>
+            <span class="stat-pill"><strong>995</strong> آية بالرسم العثماني</span>
+            <span class="stat-pill"><strong>7</strong> أنماط أسئلة</span>
+            <span class="stat-pill"><strong>3</strong> قرّاء كبار</span>
+          </div>
+        </div>
+
+        <div class="card setup-grid">
+          <div class="two-col">
+            <div>
+              <label class="section-label" for="studentName">
+                اسم الطالب أو الطالبة
+                <small>اختياري لشهادة النتيجة</small>
+              </label>
+              <input id="studentName" class="input-field" type="text" placeholder="مثال: أحمد محمد" maxlength="40" />
+            </div>
+            <div>
+              <label class="section-label" for="reciterSelect">
+                القارئ المفضل
+                <small>لسماع الآية والتلاوة الصحيحة</small>
+              </label>
+              <select id="reciterSelect" class="input-field">
+                <option value="ar.husary">الشيخ محمود خليل الحصري</option>
+                <option value="ar.alafasy">الشيخ مشاري راشد العفاسي</option>
+                <option value="ar.minshawi">الشيخ محمد صديق المنشاوي</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              نطاق الاختبار
+              <small id="scopeCountLabel">جزء عمّ وتبارك (48 سورة)</small>
+            </div>
+            <div class="choice-grid cols-4" id="scopeChoices">
+              <button type="button" class="choice-card selected" data-scope="both">
+                <span class="c-title">الجزءان معاً</span>
+                <span class="c-desc">جزء عمّ + جزء تبارك (48 سورة)</span>
+              </button>
+              <button type="button" class="choice-card" data-scope="30">
+                <span class="c-title">جزء عمّ</span>
+                <span class="c-desc">من النبأ إلى الناس (37 سورة)</span>
+              </button>
+              <button type="button" class="choice-card" data-scope="29">
+                <span class="c-title">جزء تبارك</span>
+                <span class="c-desc">من الملك إلى المرسلات (11 سورة)</span>
+              </button>
+              <button type="button" class="choice-card" data-scope="custom">
+                <span class="c-title">سور محددة</span>
+                <span class="c-desc">اختر السور التي تريد اختبارها</span>
+              </button>
+            </div>
+
+            <div id="customSurahPicker" class="surah-picker hidden">
+              <div class="picker-toolbar">
+                <span style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">
+                  المختار: <strong id="customSelectedCount" style="color:var(--primary);">لا توجد سور</strong>
+                </span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <button type="button" class="btn btn-sm" id="pickShortBtn">قصار السور (الضحى–الناس)</button>
+                  <button type="button" class="btn btn-sm" id="pickAllAmmaBtn">كل جزء عمّ</button>
+                  <button type="button" class="btn btn-sm" id="pickAllTabarakBtn">كل جزء تبارك</button>
+                  <button type="button" class="btn btn-sm btn-ghost" id="pickClearBtn">مسح</button>
+                </div>
+              </div>
+              <div class="picker-group-title">جزء تبارك (29)</div>
+              <div class="surah-chips" id="chipsJuz29"></div>
+              <div class="picker-group-title">جزء عمّ (30)</div>
+              <div class="surah-chips" id="chipsJuz30"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              نوع الأسئلة
+              <small>اختر اختباراً شاملاً أو ركّز على نمط واحد</small>
+            </div>
+            <div class="choice-grid cols-3" id="modeChoices">
+              <button type="button" class="choice-card selected" data-mode="mixed">
+                <span class="c-title">شامل متنوّع</span>
+                <span class="c-desc">تسميع صوتي + اختيارات + ترتيب</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="recite">
+                <span class="c-title">تسميع صوتي فقط</span>
+                <span class="c-desc">أكمل الآيات بصوتك ومقارنة بالكلمة</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="mcq_next">
+                <span class="c-title">الآية التالية / السابقة</span>
+                <span class="c-desc">اختيار من متعدد للربط السريع</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="identify_surah">
+                <span class="c-title">ما اسم السورة؟</span>
+                <span class="c-desc">معرفة السورة من آية عشوائية</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="missing_word">
+                <span class="c-title">الكلمة الناقصة</span>
+                <span class="c-desc">إكمال الكلمات الدقيقة في الآيات</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="order_ayahs">
+                <span class="c-title">رتّب الآيات</span>
+                <span class="c-desc">ترتيب آيات متتالية مبعثرة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="section-label">مستوى الصعوبة</div>
+              <div class="choice-grid compact cols-3" id="levelChoices">
+                <button type="button" class="choice-card" data-level="easy">
+                  <span class="c-title">سهل</span>
+                  <span class="c-desc">آية واحدة • تمهيدي</span>
+                </button>
+                <button type="button" class="choice-card selected" data-level="medium">
+                  <span class="c-title">متوسط</span>
+                  <span class="c-desc">مواضع عشوائية</span>
+                </button>
+                <button type="button" class="choice-card" data-level="hard">
+                  <span class="c-title">متقدم</span>
+                  <span class="c-desc">2–3 آيات ومقاطع</span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="section-label">عدد الأسئلة</div>
+              <div class="choice-grid compact cols-4" id="countChoices">
+                <button type="button" class="choice-card" data-count="5"><span class="c-title">5 أسئلة</span><span class="c-desc">سريع</span></button>
+                <button type="button" class="choice-card selected" data-count="10"><span class="c-title">10 أسئلة</span><span class="c-desc">متوازن</span></button>
+                <button type="button" class="choice-card" data-count="15"><span class="c-title">15 سؤالاً</span><span class="c-desc">شامل</span></button>
+                <button type="button" class="choice-card" data-count="20"><span class="c-title">20 سؤالاً</span><span class="c-desc">مطوّل</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div>
+              <strong>ملاحظة مهمّة حول التصحيح الصوتي:</strong> يعتمد التسميع الصوتي على تقنية التعرف على الكلام في المتصفح (يعمل بأفضل شكل في <strong>Chrome</strong> و<strong>Edge</strong> مع الإنترنت والميكروفون)، ويقارن <strong>الكلمات والحفظ</strong> لا أحكام التجويد. لذلك نوفر دائماً <strong>سماع تسجيلك بجانب تلاوة القارئ</strong> مع أزرار <strong>الاعتماد والتصحيح اليدوي</strong> للمحفّظ أو الطالب لضمان الدقة التامة، وخيار <strong>الكتابة اليدوية</strong> كبديل في أي وقت.
+            </div>
+          </div>
+
+          <div class="start-bar">
+            <div class="start-summary" id="startSummary">
+              اختبار شامل • <strong>10 أسئلة</strong> • مستوى <strong>متوسط</strong> • <strong>48 سورة</strong>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="startExamBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              ابدأ الاختبار الآن
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE QUIZ -->
+      <section id="quizScreen" class="hidden">
+        <div class="quiz-meta">
+          <div class="quiz-meta-right">
+            <button type="button" class="btn btn-sm btn-ghost" id="exitQuizBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              خروج
+            </button>
+            <span class="q-counter" id="qCounter">السؤال 1 من 10</span>
+            <span class="q-score-badge" id="qScoreBadge">الدرجة: <span dir="ltr">0 / 0</span></span>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="audioOnlyToggle" style="accent-color:var(--primary);" />
+            وضع السمع فقط (إخفاء الآية)
+          </label>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+
+        <div class="card q-card" id="questionCard">
+          <div class="q-header">
+            <span class="q-type-badge" id="qTypeBadge">تسميع صوتي</span>
+            <span class="q-surah-tag" id="qSurahTag"></span>
+          </div>
+
+          <h2 class="q-instruction" id="qInstruction"></h2>
+
+          <div class="ayah-frame" id="ayahFrame">
+            <div id="ayahDisplayWrap">
+              <p class="ayah-text" id="qAyahText"></p>
+            </div>
+            <div id="ayahHiddenMsg" class="ayah-hidden-msg hidden">
+              الآية مخفية لاختبار السمع — اضغط «استمع للآية» لسماع تلاوة الشيخ ثم أجب.
+            </div>
+            <div id="rangeTargetBox" class="range-target-box hidden">
+              <div>توقّف عند نهاية الآية:</div>
+              <p class="ayah-text" id="rangeTargetText"></p>
+            </div>
+            <div class="ayah-controls" id="promptAudioControls">
+              <button type="button" class="btn btn-sm btn-gold" id="playPromptBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="playPromptLabel">استمع للآية</span>
+              </button>
+              <button type="button" class="btn btn-sm hidden" id="toggleRevealAyahBtn">إظهار الآية</button>
+            </div>
+            <div class="audio-error hidden" id="promptAudioError"></div>
+          </div>
+
+          <div id="hintBox" class="hint-box hidden">
+            <strong>تلميح المحفّظ:</strong>
+            <span class="ayah-text" id="hintText"></span>
+          </div>
+
+          <!-- Interactive Area -->
+          <div id="interactionArea"></div>
+
+          <!-- Feedback Area -->
+          <div id="feedbackArea"></div>
+
+          <!-- Footer Controls -->
+          <div class="quiz-footer">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-gold" id="hintBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                تلميح (−0.25)
+              </button>
+              <button type="button" class="btn btn-sm btn-ghost" id="skipBtn">تخطي السؤال</button>
+            </div>
+            <button type="button" class="btn btn-primary hidden" id="nextBtn">
+              <span id="nextBtnLabel">السؤال التالي</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: RESULTS -->
+      <section id="resultsScreen" class="hidden">
+        <div class="result-hero">
+          <div style="font-family:var(--font-quran);font-size:1.45rem;color:var(--gold);margin-bottom:4px;">شهادة تقدير وتقييم الحفظ</div>
+          <div id="resultStudentLine" style="font-weight:700;color:var(--text-muted);font-size:0.95rem;"></div>
+
+          <div class="score-ring" id="scoreRing" style="--pct:0">
+            <div class="score-ring-inner">
+              <div class="score-ring-pct" id="resultPct">0%</div>
+              <div class="score-ring-sub" id="resultFraction" dir="ltr">0 / 0</div>
+            </div>
+          </div>
+
+          <h2 class="result-grade" id="resultGrade"></h2>
+          <p class="result-msg" id="resultMsg"></p>
+
+          <div class="result-stats">
+            <div class="r-stat"><strong id="statCorrect" style="color:var(--success);">0</strong><span>صحيح</span></div>
+            <div class="r-stat"><strong id="statPartial" style="color:var(--warn);">0</strong><span>صحيح جزئياً</span></div>
+            <div class="r-stat"><strong id="statWrong" style="color:var(--danger);">0</strong><span>يحتاج مراجعة</span></div>
+            <div class="r-stat"><strong id="statHints" style="color:var(--gold);">0</strong><span>تلميحات</span></div>
+            <div class="r-stat"><strong id="statTime">0:00</strong><span>الزمن</span></div>
+          </div>
+
+          <div class="result-actions no-print">
+            <button type="button" class="btn btn-primary" id="retryWrongBtn">إعادة الأخطاء فقط</button>
+            <button type="button" class="btn btn-gold" id="newExamSameBtn">اختبار جديد بنفس الإعدادات</button>
+            <button type="button" class="btn" id="copySummaryBtn">نسخ النتيجة للمحفّظ</button>
+            <button type="button" class="btn" id="printResultBtn">طباعة / PDF</button>
+            <button type="button" class="btn btn-ghost" id="backToHomeBtn">تغيير الإعدادات</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-label" style="font-size:1.05rem;">أداؤك حسب السور في هذا الاختبار</h3>
+          <div class="surah-breakdown" id="surahBreakdown"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-label" style="font-size:1.05rem;">مراجعة جميع الأسئلة</h3>
+          <div class="review-list" id="reviewList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      النص القرآني موثّق بالرسم العثماني (جزء عمّ وجزء تبارك — مصدر AlQuran Cloud / Tanzil) • التلاوة الصوتية عبر شبكة Islamic Network
+    </footer>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="historyModalTitle">سجل الحفظ والإحصاءات</h2>
+        <button type="button" class="btn btn-sm" id="closeHistoryBtn">إغلاق</button>
+      </div>
+      <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Verified Quran Data for Juz 29 (Tabarak) and Juz 30 (Amma)
+    // Format: [{ n, name, juz, type, count, ayahs: [[globalNumber, numberInSurah, uthmani, clean], ...] }]
+    const QURAN_DATA = /*__QURAN_DATA_PLACEHOLDER__*/ [];
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_HISTORY = 'muhaffiz_quran_history_v1';
+      const STORAGE_PREFS = 'muhaffiz_quran_prefs_v1';
+      const RECITER_NAMES = {
+        'ar.husary': 'الشيخ محمود خليل الحصري',
+        'ar.alafasy': 'الشيخ مشاري راشد العفاسي',
+        'ar.minshawi': 'الشيخ محمد صديق المنشاوي'
+      };
+      const TYPE_LABELS = {
+        recite_next: 'تسميع صوتي • أكمل الآية',
+        recite_range: 'تسميع مقطع • من موضع إلى موضع',
+        mcq_next: 'اختيار • الآية التالية',
+        mcq_prev: 'اختيار • الآية السابقة',
+        identify_surah: 'اختيار • ما اسم السورة؟',
+        missing_word: 'أكمل الكلمة الناقصة',
+        order_ayahs: 'رتّب الآيات'
+      };
+      const AR_KEYS = ['أ', 'ب', 'ج', 'د'];
+
+      const surahByNum = new Map();
+      QURAN_DATA.forEach(s => surahByNum.set(s.n, s));
+
+      const prefs = loadPrefs();
+      let state = {
+        scope: prefs.scope || 'both',
+        customSurahs: new Set(prefs.customSurahs || [112, 113, 114, 110, 108, 103]),
+        mode: prefs.mode || 'mixed',
+        level: prefs.level || 'medium',
+        count: prefs.count || 10,
+        reciter: prefs.reciter || 'ar.husary',
+        studentName: prefs.studentName || '',
+        speechLang: prefs.speechLang || 'ar-SA',
+        audioOnly: false,
+        questions: [],
+        idx: 0,
+        startedAt: 0,
+        finishedAt: 0,
+        currentAnswered: false,
+        selectedOrder: [],
+        hintUsedThisQ: false,
+        activeAudio: null,
+        audioSeqCancelled: false,
+        recState: {
+          recording: false,
+          recognition: null,
+          mediaRecorder: null,
+          stream: null,
+          chunks: [],
+          audioUrl: null,
+          timerId: null,
+          seconds: 0,
+          finalText: '',
+          interimText: '',
+          manualMode: false
+        }
+      };
+
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+      // ---------- DOM Shortcuts ----------
+      const $ = id => document.getElementById(id);
+      const setupScreen = $('setupScreen');
+      const quizScreen = $('quizScreen');
+      const resultsScreen = $('resultsScreen');
+
+      // ---------- Theme ----------
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        $('themeIconMoon').classList.toggle('hidden', isDark);
+        $('themeIconSun').classList.toggle('hidden', !isDark);
+        prefs.theme = theme;
+        savePrefs();
+      }
+      applyTheme(prefs.theme || 'light');
+
+      $('themeBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      // ---------- Helpers ----------
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function stripSurahPrefix(name) {
+        return name
+          .replace(/^سُورَةُ\s+/u, '')
+          .replace(/^سورة\s+/u, '')
+          .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+          .trim();
+      }
+
+      function formatSurahCount(n) {
+        if (n === 0) return 'لا توجد سور';
+        if (n === 1) return 'سورة واحدة';
+        if (n === 2) return 'سورتان';
+        if (n >= 3 && n <= 10) return n + ' سور';
+        return n + ' سورة';
+      }
+
+      function cleanSurahTitle(name) {
+        return 'سورة ' + stripSurahPrefix(name);
+      }
+
+      function normalizeArabic(text) {
+        if (!text) return '';
+        let t = text
+          // Remove Quranic annotation signs, tatweel, harakat
+          .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]/g, '')
+          .replace(/[\u0600-\u0605\u06DD\u06DE\u06E9]/g, '')
+          .replace(/[ٱأإآ]/g, 'ا')
+          .replace(/ة/g, 'ه')
+          .replace(/[ىي]/g, 'ي')
+          .replace(/ؤ/g, 'و')
+          .replace(/ئ/g, 'ي')
+          .replace(/ک/g, 'ك')
+          .replace(/[^\u0621-\u063A\u0641-\u064A0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return t;
+      }
+
+      // Soft canonical form for common ASR spelling differences in Arabic Quran
+      function canonicalWord(w) {
+        const map = {
+          'الرحمان': 'الرحمن',
+          'السموات': 'السماوات',
+          'الصلوه': 'الصلاه',
+          'الزكوه': 'الزكاه',
+          'الحيوه': 'الحياه',
+          'ذالك': 'ذلك',
+          'هاذا': 'هذا',
+          'هاذه': 'هذه',
+          'هاولاء': 'هؤلاء',
+          'اولائك': 'اولئك',
+          'لكن': 'لاكن',
+          'شي': 'شيء',
+          'الله': 'الله'
+        };
+        return map[w] || w;
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (!m) return n;
+        if (!n) return m;
+        const dp = new Array(n + 1);
+        for (let j = 0; j <= n; j++) dp[j] = j;
+        for (let i = 1; i <= m; i++) {
+          let prev = dp[0];
+          dp[0] = i;
+          for (let j = 1; j <= n; j++) {
+            const tmp = dp[j];
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+            prev = tmp;
+          }
+        }
+        return dp[n];
+      }
+
+      function wordSimilarity(w1, w2) {
+        const a = canonicalWord(w1);
+        const b = canonicalWord(w2);
+        if (a === b) return 1;
+        const maxLen = Math.max(a.length, b.length);
+        if (maxLen === 0) return 1;
+        return 1 - levenshtein(a, b) / maxLen;
+      }
+
+      // Word-level DP alignment so a skipped or extra word does not ruin subsequent words
+      function compareRecitation(expectedClean, spokenRaw, expectedUthmani) {
+        const expWords = normalizeArabic(expectedClean).split(' ').filter(Boolean);
+        const displayWords = expectedUthmani.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        const spkWords = normalizeArabic(spokenRaw).split(' ').filter(Boolean);
+
+        const m = expWords.length;
+        const n = spkWords.length;
+        if (m === 0) return { accuracy: 0, tokens: [], matchedCount: 0, closeCount: 0, total: 0 };
+
+        // Needleman-Wunsch style DP maximizing similarity
+        const GAP = -0.35;
+        const dp = Array.from({ length: m + 1 }, () => new Float32Array(n + 1));
+        const ptr = Array.from({ length: m + 1 }, () => new Int8Array(n + 1)); // 1=diag, 2=up(miss exp), 3=left(extra spk)
+
+        for (let i = 1; i <= m; i++) { dp[i][0] = i * GAP; ptr[i][0] = 2; }
+        for (let j = 1; j <= n; j++) { dp[0][j] = j * GAP; ptr[0][j] = 3; }
+
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const sim = wordSimilarity(expWords[i - 1], spkWords[j - 1]);
+            const subScore = sim >= 0.99 ? 1.0 : sim >= 0.65 ? 0.65 : sim >= 0.5 ? 0.15 : -0.6;
+            const d = dp[i - 1][j - 1] + subScore;
+            const u = dp[i - 1][j] + GAP;
+            const l = dp[i][j - 1] + GAP;
+            if (d >= u && d >= l) { dp[i][j] = d; ptr[i][j] = 1; }
+            else if (u >= l) { dp[i][j] = u; ptr[i][j] = 2; }
+            else { dp[i][j] = l; ptr[i][j] = 3; }
+          }
+        }
+
+        const aligned = [];
+        let i = m, j = n;
+        while (i > 0 || j > 0) {
+          const p = ptr[i][j];
+          if (i > 0 && j > 0 && p === 1) {
+            const sim = wordSimilarity(expWords[i - 1], spkWords[j - 1]);
+            aligned.push({ expIdx: i - 1, heard: spkWords[j - 1], sim });
+            i--; j--;
+          } else if (i > 0 && (j === 0 || p === 2)) {
+            aligned.push({ expIdx: i - 1, heard: null, sim: 0 });
+            i--;
+          } else {
+            j--; // extra word ignored in display tokens
+          }
+        }
+        aligned.reverse();
+
+        let matched = 0;
+        let close = 0;
+        const tokens = aligned.map(item => {
+          const disp = displayWords[item.expIdx] || expWords[item.expIdx];
+          let status = 'miss';
+          if (item.sim >= 0.95) { status = 'match'; matched++; }
+          else if (item.sim >= 0.65) { status = 'close'; close++; }
+          return { word: disp, clean: expWords[item.expIdx], heard: item.heard, status };
+        });
+
+        const accuracy = Math.round(((matched + close * 0.7) / m) * 100);
+        return { accuracy, tokens, matchedCount: matched, closeCount: close, total: m, heardClean: spkWords.join(' ') };
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function formatDuration(ms) {
+        const sec = Math.max(0, Math.round(ms / 1000));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + ':' + String(s).padStart(2, '0');
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._id);
+        showToast._id = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function toArabicDigits(num) {
+        return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      }
+
+      function formatAyahsHtml(ayahArr) {
+        return ayahArr.map(a =>
+          `${escapeHtml(a[2])} <span class="ayah-num">${toArabicDigits(a[1])}</span>`
+        ).join(' ');
+      }
+
+      // ---------- Persistence ----------
+      function loadPrefs() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_PREFS)) || {}; }
+        catch { return {}; }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_PREFS, JSON.stringify({
+            theme: prefs.theme || 'light',
+            scope: state.scope,
+            customSurahs: Array.from(state.customSurahs),
+            mode: state.mode,
+            level: state.level,
+            count: state.count,
+            reciter: state.reciter,
+            studentName: state.studentName,
+            speechLang: state.speechLang
+          }));
+        } catch {}
+      }
+
+      function loadHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY)) || []; }
+        catch { return []; }
+      }
+
+      function saveHistoryEntry(entry) {
+        const hist = loadHistory();
+        hist.unshift(entry);
+        if (hist.length > 50) hist.length = 50;
+        try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(hist)); } catch {}
+      }
+
+      // ---------- Audio Engine ----------
+      function stopAudio() {
+        state.audioSeqCancelled = true;
+        if (state.activeAudio) {
+          try { state.activeAudio.pause(); state.activeAudio.currentTime = 0; } catch {}
+          state.activeAudio = null;
+        }
+        const lbl = $('playPromptLabel');
+        if (lbl) lbl.textContent = 'استمع للآية';
+      }
+
+      function ayahAudioUrl(globalNum) {
+        return `https://cdn.islamic.network/quran/audio/128/${state.reciter}/${globalNum}.mp3`;
+      }
+
+      function playAudioSequence(globalNums, onStatus, onError) {
+        stopAudio();
+        state.audioSeqCancelled = false;
+        let idx = 0;
+
+        function next() {
+          if (state.audioSeqCancelled || idx >= globalNums.length) {
+            if (onStatus) onStatus('idle');
+            return;
+          }
+          const url = ayahAudioUrl(globalNums[idx]);
+          const audio = new Audio(url);
+          state.activeAudio = audio;
+          if (onStatus) onStatus('loading');
+          audio.onplaying = () => { if (onStatus) onStatus('playing'); };
+          audio.onended = () => { idx++; next(); };
+          audio.onerror = () => {
+            state.activeAudio = null;
+            if (onStatus) onStatus('idle');
+            if (onError) onError('تعذّر تشغيل التلاوة الصوتية — تأكد من الاتصال بالإنترنت أو افتح الملف مباشرة في المتصفح.');
+          };
+          audio.play().catch(() => {
+            state.activeAudio = null;
+            if (onStatus) onStatus('idle');
+            if (onError) onError('تعذّر تشغيل الصوت تلقائياً — اضغط زر الاستماع مرة أخرى أو تحقق من الاتصال.');
+          });
+        }
+        next();
+      }
+
+      // ---------- Recording & Speech Recognition ----------
+      function stopRecording(discard) {
+        const rs = state.recState;
+        rs.recording = false;
+        clearInterval(rs.timerId);
+        rs.timerId = null;
+
+        if (rs.recognition) {
+          try {
+            rs.recognition.onend = null;
+            rs.recognition.onerror = null;
+            rs.recognition.stop();
+          } catch {}
+          rs.recognition = null;
+        }
+        if (rs.mediaRecorder && rs.mediaRecorder.state !== 'inactive') {
+          try { rs.mediaRecorder.stop(); } catch {}
+        }
+        if (rs.stream) {
+          rs.stream.getTracks().forEach(t => t.stop());
+          rs.stream = null;
+        }
+        if (discard && rs.audioUrl) {
+          URL.revokeObjectURL(rs.audioUrl);
+          rs.audioUrl = null;
+        }
+      }
+
+      function cleanupQuestionResources() {
+        stopAudio();
+        stopRecording(true);
+        state.recState.finalText = '';
+        state.recState.interimText = '';
+        state.recState.chunks = [];
+        state.recState.seconds = 0;
+        state.recState.manualMode = false;
+      }
+
+      // ---------- Setup Screen Wiring ----------
+      function buildSurahChips() {
+        const c29 = $('chipsJuz29');
+        const c30 = $('chipsJuz30');
+        c29.innerHTML = '';
+        c30.innerHTML = '';
+        QURAN_DATA.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'surah-chip' + (state.customSurahs.has(s.n) ? ' active' : '');
+          btn.textContent = stripSurahPrefix(s.name);
+          btn.dataset.surah = s.n;
+          btn.addEventListener('click', () => {
+            if (state.customSurahs.has(s.n)) state.customSurahs.delete(s.n);
+            else state.customSurahs.add(s.n);
+            btn.classList.toggle('active', state.customSurahs.has(s.n));
+            updateSetupSummary();
+            savePrefs();
+          });
+          (s.juz === 29 ? c29 : c30).appendChild(btn);
+        });
+      }
+
+      function syncChipUI() {
+        document.querySelectorAll('.surah-chip').forEach(ch => {
+          ch.classList.toggle('active', state.customSurahs.has(Number(ch.dataset.surah)));
+        });
+        updateSetupSummary();
+      }
+
+      function getSelectedSurahs() {
+        if (state.scope === '30') return QURAN_DATA.filter(s => s.juz === 30);
+        if (state.scope === '29') return QURAN_DATA.filter(s => s.juz === 29);
+        if (state.scope === 'custom') return QURAN_DATA.filter(s => state.customSurahs.has(s.n));
+        return QURAN_DATA.slice();
+      }
+
+      function updateSetupSummary() {
+        const surahs = getSelectedSurahs();
+        $('customSelectedCount').textContent = formatSurahCount(state.customSurahs.size);
+        $('customSurahPicker').classList.toggle('hidden', state.scope !== 'custom');
+
+        const scopeLabels = {
+          both: `جزء عمّ وتبارك (${formatSurahCount(surahs.length)})`,
+          '30': `جزء عمّ (${formatSurahCount(surahs.length)})`,
+          '29': `جزء تبارك (${formatSurahCount(surahs.length)})`,
+          custom: `سور محددة (${formatSurahCount(surahs.length)})`
+        };
+        $('scopeCountLabel').textContent = scopeLabels[state.scope];
+
+        const modeNames = {
+          mixed: 'اختبار شامل متنوّع',
+          recite: 'تسميع صوتي فقط',
+          mcq_next: 'الآية التالية والسابقة',
+          identify_surah: 'ما اسم السورة؟',
+          missing_word: 'الكلمة الناقصة',
+          order_ayahs: 'رتّب الآيات'
+        };
+        const levelNames = { easy: 'سهل', medium: 'متوسط', hard: 'متقدم' };
+        $('startSummary').innerHTML = `${modeNames[state.mode]} • <strong>${state.count} أسئلة</strong> • مستوى <strong>${levelNames[state.level]}</strong> • <strong>${formatSurahCount(surahs.length)}</strong>`;
+      }
+
+      function wireChoiceGroup(containerId, attr, onChange, initialVal) {
+        const container = $(containerId);
+        container.querySelectorAll('.choice-card').forEach(btn => {
+          btn.classList.toggle('selected', String(btn.dataset[attr]) === String(initialVal));
+          btn.addEventListener('click', () => {
+            container.querySelectorAll('.choice-card').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            onChange(btn.dataset[attr]);
+            updateSetupSummary();
+            savePrefs();
+          });
+        });
+      }
+
+      buildSurahChips();
+      $('studentName').value = state.studentName;
+      $('reciterSelect').value = state.reciter;
+      $('studentName').addEventListener('input', e => { state.studentName = e.target.value.trim(); savePrefs(); });
+      $('reciterSelect').addEventListener('change', e => { state.reciter = e.target.value; savePrefs(); });
+
+      wireChoiceGroup('scopeChoices', 'scope', v => { state.scope = v; }, state.scope);
+      wireChoiceGroup('modeChoices', 'mode', v => { state.mode = v; }, state.mode);
+      wireChoiceGroup('levelChoices', 'level', v => { state.level = v; }, state.level);
+      wireChoiceGroup('countChoices', 'count', v => { state.count = Number(v); }, state.count);
+
+      $('pickShortBtn').addEventListener('click', () => {
+        state.customSurahs = new Set(QURAN_DATA.filter(s => s.n >= 93).map(s => s.n));
+        syncChipUI(); savePrefs();
+      });
+      $('pickAllAmmaBtn').addEventListener('click', () => {
+        state.customSurahs = new Set(QURAN_DATA.filter(s => s.juz === 30).map(s => s.n));
+        syncChipUI(); savePrefs();
+      });
+      $('pickAllTabarakBtn').addEventListener('click', () => {
+        state.customSurahs = new Set(QURAN_DATA.filter(s => s.juz === 29).map(s => s.n));
+        syncChipUI(); savePrefs();
+      });
+      $('pickClearBtn').addEventListener('click', () => {
+        state.customSurahs.clear();
+        syncChipUI(); savePrefs();
+      });
+
+      updateSetupSummary();
+
+      // ---------- Question Generator ----------
+      function getQuestionTypesForMode() {
+        switch (state.mode) {
+          case 'recite':
+            return state.level === 'hard'
+              ? ['recite_next', 'recite_next', 'recite_range']
+              : ['recite_next'];
+          case 'mcq_next':
+            return ['mcq_next', 'mcq_prev'];
+          case 'identify_surah':
+            return ['identify_surah'];
+          case 'missing_word':
+            return ['missing_word'];
+          case 'order_ayahs':
+            return ['order_ayahs'];
+          default: // mixed
+            return state.level === 'easy'
+              ? ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_next', 'recite_next']
+              : state.level === 'hard'
+                ? ['recite_next', 'recite_range', 'mcq_prev', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_next']
+                : ['recite_next', 'mcq_next', 'identify_surah', 'missing_word', 'order_ayahs', 'mcq_prev', 'recite_next'];
+        }
+      }
+
+      function pickPromptIndex(surah, minRemaining, startFrom = 0) {
+        const maxStart = surah.ayahs.length - 1 - minRemaining;
+        if (maxStart < startFrom) return -1;
+        if (state.level === 'easy' && startFrom === 0 && Math.random() < 0.45) {
+          return 0; // often start from ayah 1 on easy
+        }
+        return randInt(startFrom, maxStart);
+      }
+
+      function buildDistractorAyahs(targetSurah, targetIdx, count) {
+        const poolSame = [];
+        const poolOther = [];
+        targetSurah.ayahs.forEach((a, idx) => {
+          if (idx !== targetIdx && Math.abs(idx - targetIdx) > 0) {
+            poolSame.push({ surah: targetSurah, ayah: a });
+          }
+        });
+        QURAN_DATA.forEach(s => {
+          if (s.n !== targetSurah.n && s.juz === targetSurah.juz) {
+            s.ayahs.forEach(a => poolOther.push({ surah: s, ayah: a }));
+          }
+        });
+        const targetClean = targetSurah.ayahs[targetIdx][3];
+        const chosen = [];
+        const usedText = new Set([targetClean]);
+
+        const shuffledSame = shuffle(poolSame);
+        const shuffledOther = shuffle(poolOther);
+        // Prefer 2 from same surah + 1 from same juz for realistic challenge
+        for (const item of shuffledSame) {
+          if (chosen.length >= Math.min(2, count)) break;
+          if (!usedText.has(item.ayah[3])) {
+            usedText.add(item.ayah[3]);
+            chosen.push(item.ayah);
+          }
+        }
+        for (const item of shuffledOther.concat(shuffledSame)) {
+          if (chosen.length >= count) break;
+          if (!usedText.has(item.ayah[3])) {
+            usedText.add(item.ayah[3]);
+            chosen.push(item.ayah);
+          }
+        }
+        return chosen;
+      }
+
+      function createQuestion(type, surahs, usedKeys) {
+        const candidates = shuffle(surahs);
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const surah = candidates[attempt % candidates.length];
+          const len = surah.ayahs.length;
+
+          if (type === 'recite_next') {
+            const targetCount = state.level === 'easy' ? 1 : state.level === 'medium' ? Math.min(2, Math.max(1, len - 1)) : Math.min(3, Math.max(1, len - 1));
+            const pIdx = pickPromptIndex(surah, 1);
+            if (pIdx < 0) continue;
+            const key = `rn-${surah.n}-${pIdx}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+            const endIdx = Math.min(len - 1, pIdx + targetCount);
+            const targetAyahs = surah.ayahs.slice(pIdx + 1, endIdx + 1);
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: [surah.ayahs[pIdx]],
+              targetAyahs,
+              hintText: targetAyahs[0][2].split(/\s+/).slice(0, 2).join(' ') + ' ...',
+              instruction: targetAyahs.length === 1
+                ? 'أكمل الآية التالية بصوتك:'
+                : `أكمل ${targetAyahs.length === 2 ? 'الآيتين التاليتين' : `${targetAyahs.length} آيات تالية`} بصوتك:`
+            };
+          }
+
+          if (type === 'recite_range') {
+            if (len < 4) continue;
+            const span = Math.min(3, len - 2);
+            const pIdx = pickPromptIndex(surah, span);
+            if (pIdx < 0) continue;
+            const endIdx = pIdx + span;
+            const key = `rr-${surah.n}-${pIdx}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+            const targetAyahs = surah.ayahs.slice(pIdx + 1, endIdx + 1);
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: [surah.ayahs[pIdx]],
+              rangeEndAyah: surah.ayahs[endIdx],
+              targetAyahs,
+              hintText: targetAyahs[0][2].split(/\s+/).slice(0, 2).join(' ') + ' ...',
+              instruction: `سمّع المقطع من بعد الآية المعروضة حتى نهاية الآية رقم (${surah.ayahs[endIdx][1]}):`
+            };
+          }
+
+          if (type === 'mcq_next') {
+            const pIdx = pickPromptIndex(surah, 1);
+            if (pIdx < 0) continue;
+            const key = `mn-${surah.n}-${pIdx}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+            const answerAyah = surah.ayahs[pIdx + 1];
+            const distractors = buildDistractorAyahs(surah, pIdx + 1, 3);
+            if (distractors.length < 3) continue;
+            const options = shuffle([answerAyah, ...distractors]).map(a => ({
+              label: a[2],
+              clean: a[3],
+              ayahNum: a[1],
+              isCorrect: a[0] === answerAyah[0]
+            }));
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: [surah.ayahs[pIdx]],
+              targetAyahs: [answerAyah],
+              options,
+              hintText: answerAyah[2].split(/\s+/).slice(0, 2).join(' ') + ' ...',
+              instruction: 'اختر الآية التي تأتي بعد هذه الآية مباشرة:'
+            };
+          }
+
+          if (type === 'mcq_prev') {
+            const pIdx = pickPromptIndex(surah, 0, 1);
+            if (pIdx < 1) continue;
+            const key = `mp-${surah.n}-${pIdx}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+            const answerAyah = surah.ayahs[pIdx - 1];
+            const distractors = buildDistractorAyahs(surah, pIdx - 1, 3);
+            if (distractors.length < 3) continue;
+            const options = shuffle([answerAyah, ...distractors]).map(a => ({
+              label: a[2],
+              clean: a[3],
+              ayahNum: a[1],
+              isCorrect: a[0] === answerAyah[0]
+            }));
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: [surah.ayahs[pIdx]],
+              targetAyahs: [answerAyah],
+              options,
+              hintText: answerAyah[2].split(/\s+/).slice(0, 2).join(' ') + ' ...',
+              instruction: 'اختر الآية التي تسبق هذه الآية مباشرة:'
+            };
+          }
+
+          if (type === 'identify_surah') {
+            const pIdx = randInt(0, len - 1);
+            const ayah = surah.ayahs[pIdx];
+            // Avoid super short 1-word ayahs for surah ID
+            if (ayah[3].split(/\s+/).length < 2 && attempt < 20) continue;
+            const key = `id-${surah.n}-${pIdx}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+
+            const otherPool = QURAN_DATA.filter(s => s.n !== surah.n && s.juz === surah.juz);
+            const fallbackPool = QURAN_DATA.filter(s => s.n !== surah.n);
+            const distractors = shuffle(otherPool.length >= 3 ? otherPool : fallbackPool).slice(0, 3);
+            const options = shuffle([surah, ...distractors]).map(s => ({
+              label: cleanSurahTitle(s.name),
+              isCorrect: s.n === surah.n,
+              isUiText: true
+            }));
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              hideSurahTag: true,
+              promptAyahs: [ayah],
+              targetAyahs: [ayah],
+              options,
+              hintText: `هذه السورة في جزء ${surah.juz === 30 ? 'عمّ' : 'تبارك'} (${surah.type}) وعدد آياتها ${surah.count}`,
+              instruction: 'في أي سورة وردت هذه الآية الكريمة؟'
+            };
+          }
+
+          if (type === 'missing_word') {
+            const pIdx = randInt(0, len - 1);
+            const ayah = surah.ayahs[pIdx];
+            const uthWords = ayah[2].split(/\s+/).filter(Boolean);
+            const clnWords = ayah[3].split(/\s+/).filter(Boolean);
+            if (uthWords.length < 3 || uthWords.length !== clnWords.length) continue;
+            const eligible = clnWords.map((w, i) => ({ w, i })).filter(x => x.w.length >= 3);
+            if (!eligible.length) continue;
+            const pick = eligible[randInt(0, eligible.length - 1)];
+            const key = `mw-${surah.n}-${pIdx}-${pick.i}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+
+            const ansUth = uthWords[pick.i];
+            const ansCln = clnWords[pick.i];
+            // Gather word distractors from same surah or juz
+            const wordMap = new Map();
+            const addWords = s => {
+              s.ayahs.forEach(a => {
+                const uw = a[2].split(/\s+/).filter(Boolean);
+                const cw = a[3].split(/\s+/).filter(Boolean);
+                if (uw.length !== cw.length) return;
+                cw.forEach((w, idx) => {
+                  const nw = normalizeArabic(w);
+                  if (w.length >= 3 && nw !== normalizeArabic(ansCln) && !wordMap.has(nw)) {
+                    wordMap.set(nw, uw[idx]);
+                  }
+                });
+              });
+            };
+            addWords(surah);
+            if (wordMap.size < 12) {
+              shuffle(QURAN_DATA.filter(s => s.juz === surah.juz)).slice(0, 6).forEach(addWords);
+            }
+            const distWords = shuffle(Array.from(wordMap.values())).slice(0, 3);
+            if (distWords.length < 3) continue;
+
+            const maskedUth = uthWords.map((w, i) => i === pick.i ? '__BLANK__' : w).join(' ');
+            const options = shuffle([
+              { label: ansUth, isCorrect: true },
+              ...distWords.map(w => ({ label: w, isCorrect: false }))
+            ]);
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: [ayah],
+              maskedText: maskedUth,
+              targetAyahs: [ayah],
+              missingAnswer: ansUth,
+              options,
+              hintText: `تبدأ الكلمة بحرف «${ansCln[0]}» وعدد حروفها تقريباً ${ansCln.length}`,
+              instruction: 'اختر الكلمة الصحيحة لإكمال الآية:'
+            };
+          }
+
+          if (type === 'order_ayahs') {
+            const groupSize = state.level === 'easy' ? 3 : 4;
+            if (len < groupSize) continue;
+            const start = randInt(0, len - groupSize);
+            const key = `oa-${surah.n}-${start}`;
+            if (usedKeys.has(key) && attempt < 22) continue;
+            usedKeys.add(key);
+            const seq = surah.ayahs.slice(start, start + groupSize);
+            let shuffledSeq = shuffle(seq);
+            // Make sure it's actually shuffled
+            if (shuffledSeq.every((a, idx) => a[0] === seq[idx][0])) {
+              shuffledSeq = [seq[1], seq[0], ...seq.slice(2)];
+            }
+            return {
+              type,
+              surahNum: surah.n,
+              surahName: cleanSurahTitle(surah.name),
+              promptAyahs: seq,
+              targetAyahs: seq,
+              shuffledAyahs: shuffledSeq,
+              hidePromptFrame: true,
+              hintText: `أول آية تبدأ بـ: ${seq[0][2].split(/\s+/).slice(0, 2).join(' ')} ...`,
+              instruction: `رتّب الآيات التالية من ${cleanSurahTitle(surah.name)} بالضغط عليها بالترتيب الصحيح:`
+            };
+          }
+        }
+        // Fallback to mcq_next if specialized type couldn't fit selected surahs
+        if (type !== 'mcq_next') return createQuestion('mcq_next', surahs, usedKeys);
+        return null;
+      }
+
+      function generateExam(surahs, count) {
+        const types = getQuestionTypesForMode();
+        const usedKeys = new Set();
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const t = types[i % types.length];
+          const q = createQuestion(t, surahs, usedKeys);
+          if (q) list.push(q);
+        }
+        return list;
+      }
+
+      // ---------- Start / Navigate ----------
+      function startExam(customQuestions) {
+        cleanupQuestionResources();
+        let questions = customQuestions;
+        if (!questions) {
+          const surahs = getSelectedSurahs();
+          if (!surahs.length) {
+            showToast('اختر سورة واحدة على الأقل للبدء');
+            return;
+          }
+          questions = generateExam(surahs, state.count);
+        }
+        if (!questions.length) {
+          showToast('تعذّر توليد الأسئلة — جرّب اختيار سور إضافية');
+          return;
+        }
+        state.questions = questions.map(q => ({
+          ...q,
+          result: null // { status: 'correct'|'partial'|'wrong', score: 0..1, rawScore, hintUsed, accuracy, tokens, userText, userAudioUrl, autoNote }
+        }));
+        state.idx = 0;
+        state.startedAt = Date.now();
+        state.finishedAt = 0;
+        setupScreen.classList.add('hidden');
+        resultsScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      $('startExamBtn').addEventListener('click', () => startExam(null));
+
+      $('brandHomeBtn').addEventListener('click', () => {
+        if (!quizScreen.classList.contains('hidden')) {
+          if (!confirm('هل تريد الخروج من الاختبار الحالي والعودة للشاشة الرئيسية؟')) return;
+        }
+        goHome();
+      });
+
+      $('exitQuizBtn').addEventListener('click', () => {
+        if (!confirm('هل تريد إنهاء الاختبار والعودة للإعدادات؟')) return;
+        goHome();
+      });
+
+      function goHome() {
+        cleanupQuestionResources();
+        quizScreen.classList.add('hidden');
+        resultsScreen.classList.add('hidden');
+        setupScreen.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      $('audioOnlyToggle').addEventListener('change', e => {
+        state.audioOnly = e.target.checked;
+        applyAudioOnlyUI();
+      });
+
+      function applyAudioOnlyUI() {
+        const q = state.questions[state.idx];
+        if (!q || q.hidePromptFrame || q.type === 'missing_word') return;
+        const hideNow = state.audioOnly && !state.currentAnswered;
+        $('ayahDisplayWrap').classList.toggle('hidden', hideNow);
+        $('ayahHiddenMsg').classList.toggle('hidden', !hideNow);
+        $('toggleRevealAyahBtn').classList.toggle('hidden', !hideNow);
+      }
+
+      $('toggleRevealAyahBtn').addEventListener('click', () => {
+        $('ayahDisplayWrap').classList.remove('hidden');
+        $('ayahHiddenMsg').classList.add('hidden');
+        $('toggleRevealAyahBtn').classList.add('hidden');
+      });
+
+      function updateScoreBadge() {
+        const answered = state.questions.filter(q => q.result !== null);
+        const totalScore = answered.reduce((s, q) => s + q.result.score, 0);
+        $('qScoreBadge').innerHTML = `الدرجة: <span dir="ltr">${formatNum(totalScore)} / ${answered.length}</span>`;
+      }
+
+      function formatNum(n) {
+        return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      // ---------- Render Question ----------
+      function renderQuestion() {
+        cleanupQuestionResources();
+        const q = state.questions[state.idx];
+        const total = state.questions.length;
+        state.currentAnswered = false;
+        state.selectedOrder = [];
+        state.hintUsedThisQ = false;
+
+        $('qCounter').textContent = `السؤال ${state.idx + 1} من ${total}`;
+        $('progressFill').style.width = `${Math.round(((state.idx) / total) * 100)}%`;
+        updateScoreBadge();
+
+        $('qTypeBadge').textContent = TYPE_LABELS[q.type] || q.type;
+        $('qSurahTag').textContent = q.hideSurahTag ? `جزء ${surahByNum.get(q.surahNum).juz === 30 ? 'عمّ' : 'تبارك'}` : q.surahName;
+        $('qInstruction').textContent = q.instruction;
+
+        $('hintBox').classList.add('hidden');
+        $('hintBtn').disabled = false;
+        $('hintBtn').classList.remove('hidden');
+        $('skipBtn').classList.remove('hidden');
+        $('nextBtn').classList.add('hidden');
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        $('nextBtnLabel').textContent = state.idx === total - 1 ? 'عرض النتيجة النهائية' : 'السؤال التالي';
+        $('feedbackArea').innerHTML = '';
+        $('promptAudioError').classList.add('hidden');
+        $('promptAudioError').textContent = '';
+
+        // Prompt frame
+        if (q.hidePromptFrame) {
+          $('ayahFrame').classList.add('hidden');
+        } else {
+          $('ayahFrame').classList.remove('hidden');
+          $('ayahDisplayWrap').classList.remove('hidden');
+          $('ayahHiddenMsg').classList.add('hidden');
+          $('toggleRevealAyahBtn').classList.add('hidden');
+          $('rangeTargetBox').classList.add('hidden');
+
+          if (q.type === 'missing_word') {
+            const parts = q.maskedText.split('__BLANK__');
+            $('qAyahText').innerHTML = `${escapeHtml(parts[0])}<span class="ayah-blank">؟</span>${escapeHtml(parts[1] || '')} <span class="ayah-num">${toArabicDigits(q.promptAyahs[0][1])}</span>`;
+            $('promptAudioControls').classList.add('hidden');
+          } else {
+            $('qAyahText').innerHTML = formatAyahsHtml(q.promptAyahs);
+            $('promptAudioControls').classList.remove('hidden');
+            if (q.type === 'recite_range' && q.rangeEndAyah) {
+              $('rangeTargetBox').classList.remove('hidden');
+              $('rangeTargetText').innerHTML = `${escapeHtml(q.rangeEndAyah[2])} <span class="ayah-num">${toArabicDigits(q.rangeEndAyah[1])}</span>`;
+            }
+            applyAudioOnlyUI();
+          }
+        }
+
+        // Interaction Area
+        const area = $('interactionArea');
+        area.innerHTML = '';
+
+        if (q.type === 'recite_next' || q.type === 'recite_range') {
+          renderReciteUI(area, q);
+        } else if (q.type === 'order_ayahs') {
+          renderOrderUI(area, q);
+        } else {
+          renderMCQ(area, q);
+        }
+      }
+
+      // Prompt Audio Button
+      $('playPromptBtn').addEventListener('click', () => {
+        const q = state.questions[state.idx];
+        if (!q || !q.promptAyahs) return;
+        if (state.activeAudio) {
+          stopAudio();
+          return;
+        }
+        $('promptAudioError').classList.add('hidden');
+        playAudioSequence(
+          q.promptAyahs.map(a => a[0]),
+          status => {
+            const lbl = $('playPromptLabel');
+            if (status === 'loading') lbl.textContent = 'جارٍ التحميل...';
+            else if (status === 'playing') lbl.textContent = 'إيقاف الصوت';
+            else lbl.textContent = 'استمع للآية';
+          },
+          err => {
+            $('promptAudioError').textContent = err;
+            $('promptAudioError').classList.remove('hidden');
+          }
+        );
+      });
+
+      // Hint & Skip
+      $('hintBtn').addEventListener('click', () => {
+        const q = state.questions[state.idx];
+        if (!q || state.currentAnswered || state.hintUsedThisQ) return;
+        state.hintUsedThisQ = true;
+        $('hintText').textContent = q.hintText || '';
+        $('hintBox').classList.remove('hidden');
+        $('hintBtn').disabled = true;
+      });
+
+      $('skipBtn').addEventListener('click', () => {
+        const q = state.questions[state.idx];
+        if (!q || state.currentAnswered) return;
+        finalizeQuestion(q, {
+          status: 'wrong',
+          rawScore: 0,
+          autoNote: 'تم تخطي السؤال',
+          userText: ''
+        });
+        renderFeedbackPanel(q, { showAudioCompare: true });
+      });
+
+      $('nextBtn').addEventListener('click', () => {
+        if (state.idx < state.questions.length - 1) {
+          state.idx++;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showResults();
+        }
+      });
+
+      // ---------- Recitation UI ----------
+      function renderReciteUI(area, q) {
+        const supported = !!SpeechRecognitionAPI;
+        state.recState.manualMode = !supported;
+
+        area.innerHTML = `
+          <div class="recite-panel">
+            <div class="recite-toolbar">
+              <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">
+                ${supported ? 'جاهز للتسميع بالصوت أو الكتابة' : 'التعرف الصوتي غير مدعوم في هذا المتصفح — يمكنك الكتابة أو التسجيل للمراجعة'}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${supported ? `
+                  <select id="speechLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.82rem;">
+                    <option value="ar-SA" ${state.speechLang === 'ar-SA' ? 'selected' : ''}>فصحى / السعودية (ar-SA)</option>
+                    <option value="ar-EG" ${state.speechLang === 'ar-EG' ? 'selected' : ''}>العربية / مصر (ar-EG)</option>
+                  </select>
+                ` : ''}
+                <button type="button" class="btn btn-sm" id="toggleManualBtn">
+                  ${state.recState.manualMode ? 'العودة للمايك' : 'كتابة الإجابة يدوياً'}
+                </button>
+              </div>
+            </div>
+
+            <div id="voiceInputWrap" class="${state.recState.manualMode ? 'hidden' : ''}">
+              <div class="recite-center">
+                <button type="button" class="mic-btn" id="micBtn" aria-label="ابدأ أو أوقف التسجيل">
+                  <svg id="micIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <svg id="stopIcon" class="hidden" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                  </svg>
+                </button>
+                <div class="mic-status" id="micStatus">اضغط على الميكروفون وابدأ التسميع بهدوء</div>
+                <div class="mic-timer hidden" id="micTimer">0:00</div>
+              </div>
+
+              <div class="live-transcript placeholder" id="liveTranscript">سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...</div>
+              <div id="recErrorBox" class="audio-error hidden"></div>
+            </div>
+
+            <div id="manualInputWrap" class="manual-area ${state.recState.manualMode ? '' : 'hidden'}">
+              <textarea id="manualTextInput" placeholder="اكتب الآيات التالية هنا (بدون تشكيل أو بالتشكيل، وسيتم تصحيحها كلمة بكلمة)..."></textarea>
+            </div>
+
+            <div class="recite-actions">
+              <button type="button" class="btn btn-primary" id="checkReciteBtn">فحص وتصحيح الإجابة</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="clearReciteBtn">إعادة المحاولة</button>
+            </div>
+          </div>
+        `;
+
+        const langSel = $('speechLangSelect');
+        if (langSel) {
+          langSel.addEventListener('change', e => { state.speechLang = e.target.value; savePrefs(); });
+        }
+
+        $('toggleManualBtn').addEventListener('click', () => {
+          stopRecording(false);
+          updateMicUI(false);
+          state.recState.manualMode = !state.recState.manualMode;
+          $('voiceInputWrap').classList.toggle('hidden', state.recState.manualMode);
+          $('manualInputWrap').classList.toggle('hidden', !state.recState.manualMode);
+          $('toggleManualBtn').textContent = state.recState.manualMode ? 'العودة للمايك' : 'كتابة الإجابة يدوياً';
+        });
+
+        const micBtn = $('micBtn');
+        if (micBtn) {
+          micBtn.addEventListener('click', () => {
+            if (state.recState.recording) {
+              stopRecording(false);
+              updateMicUI(false);
+              $('micStatus').textContent = 'تم إيقاف التسجيل — اضغط «فحص وتصحيح الإجابة» أو سجّل مرة أخرى';
+            } else {
+              startRecording();
+            }
+          });
+        }
+
+        $('clearReciteBtn').addEventListener('click', () => {
+          stopRecording(true);
+          state.recState.finalText = '';
+          state.recState.interimText = '';
+          state.recState.seconds = 0;
+          updateMicUI(false);
+          const lt = $('liveTranscript');
+          if (lt) { lt.textContent = 'سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...'; lt.classList.add('placeholder'); }
+          const mt = $('manualTextInput');
+          if (mt) mt.value = '';
+          const eb = $('recErrorBox');
+          if (eb) eb.classList.add('hidden');
+        });
+
+        $('checkReciteBtn').addEventListener('click', () => evaluateRecitation(q));
+      }
+
+      function updateMicUI(isRec) {
+        const micBtn = $('micBtn');
+        if (!micBtn) return;
+        micBtn.classList.toggle('recording', isRec);
+        $('micIcon').classList.toggle('hidden', isRec);
+        $('stopIcon').classList.toggle('hidden', !isRec);
+        $('micTimer').classList.toggle('hidden', !isRec);
+      }
+
+      function updateTranscriptDisplay() {
+        const lt = $('liveTranscript');
+        if (!lt) return;
+        const f = state.recState.finalText.trim();
+        const it = state.recState.interimText.trim();
+        if (!f && !it) {
+          lt.textContent = 'سيظهر هنا الكلام الذي يتعرف عليه المتصفح أثناء تلاوتك...';
+          lt.classList.add('placeholder');
+          return;
+        }
+        lt.classList.remove('placeholder');
+        lt.innerHTML = `${escapeHtml(f)}${it ? ` <span class="transcript-interim">${escapeHtml(it)}</span>` : ''}`;
+      }
+
+      async function startRecording() {
+        stopAudio(); // Avoid mic picking up sheikh audio
+        const eb = $('recErrorBox');
+        if (eb) eb.classList.add('hidden');
+
+        const rs = state.recState;
+        if (rs.audioUrl) { URL.revokeObjectURL(rs.audioUrl); rs.audioUrl = null; }
+        rs.chunks = [];
+        rs.finalText = '';
+        rs.interimText = '';
+        rs.seconds = 0;
+        rs.recording = true;
+        updateMicUI(true);
+        updateTranscriptDisplay();
+        $('micStatus').textContent = 'جارٍ الاستماع لتلاوتك... اضغط للإيقاف عند الانتهاء';
+        $('micTimer').textContent = '0:00';
+        rs.timerId = setInterval(() => {
+          rs.seconds++;
+          const mt = $('micTimer');
+          if (mt) mt.textContent = `${Math.floor(rs.seconds / 60)}:${String(rs.seconds % 60).padStart(2, '0')}`;
+        }, 1000);
+
+        // Try MediaRecorder for self-playback
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            if (!rs.recording) { stream.getTracks().forEach(t => t.stop()); return; }
+            rs.stream = stream;
+            if (window.MediaRecorder) {
+              const mr = new MediaRecorder(stream);
+              mr.ondataavailable = e => { if (e.data && e.data.size > 0) rs.chunks.push(e.data); };
+              mr.onstop = () => {
+                if (rs.chunks.length) {
+                  const blob = new Blob(rs.chunks, { type: mr.mimeType || 'audio/webm' });
+                  rs.audioUrl = URL.createObjectURL(blob);
+                }
+              };
+              mr.start();
+              rs.mediaRecorder = mr;
+            }
+          } catch (err) {
+            if (eb) {
+              eb.textContent = 'تعذّر الوصول للميكروفون — اسمح بإذن الميكروفون أو استخدم «كتابة الإجابة يدوياً».';
+              eb.classList.remove('hidden');
+            }
+            stopRecording(false);
+            updateMicUI(false);
+            $('micStatus').textContent = 'لا يوجد إذن للميكروفون';
+            return;
+          }
+        }
+
+        // Start Web Speech API
+        if (SpeechRecognitionAPI) {
+          try {
+            const rec = new SpeechRecognitionAPI();
+            rec.lang = state.speechLang || 'ar-SA';
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.onresult = event => {
+              let finalAcc = '';
+              let interimAcc = '';
+              for (let i = 0; i < event.results.length; i++) {
+                const tr = event.results[i][0].transcript;
+                if (event.results[i].isFinal) finalAcc += tr + ' ';
+                else interimAcc += tr + ' ';
+              }
+              rs.finalText = finalAcc.trim();
+              rs.interimText = interimAcc.trim();
+              updateTranscriptDisplay();
+            };
+            rec.onerror = e => {
+              if (e.error === 'no-speech') return;
+              if (eb) {
+                const msgs = {
+                  'not-allowed': 'تم رفض إذن الميكروفون من المتصفح.',
+                  'network': 'خطأ في اتصال خدمة التعرف الصوتي — تحقق من الإنترنت.',
+                  'audio-capture': 'لم يُعثر على ميكروفون متصل.'
+                };
+                eb.textContent = msgs[e.error] || `تنبيه التعرف الصوتي: ${e.error}`;
+                eb.classList.remove('hidden');
+              }
+            };
+            rec.onend = () => {
+              if (rs.recording) {
+                try { rec.start(); } catch {}
+              }
+            };
+            rec.start();
+            rs.recognition = rec;
+          } catch {}
+        }
+      }
+
+      function evaluateRecitation(q) {
+        if (state.currentAnswered) return;
+        const rs = state.recState;
+        const wasRecording = rs.recording;
+        stopRecording(false);
+        updateMicUI(false);
+
+        const waitMs = wasRecording ? 250 : 0; // allow MediaRecorder final chunk
+        setTimeout(() => {
+          const manualInput = $('manualTextInput');
+          const spokenText = rs.manualMode
+            ? (manualInput ? manualInput.value.trim() : '')
+            : (rs.finalText + ' ' + rs.interimText).trim();
+
+          if (!spokenText && !rs.audioUrl) {
+            showToast('سجّل تلاوتك أولاً أو اكتب الآيات ثم اضغط فحص الإجابة');
+            return;
+          }
+
+          const expectedClean = q.targetAyahs.map(a => a[3]).join(' ');
+          const expectedUth = q.targetAyahs.map(a => a[2]).join(' ');
+          const cmp = compareRecitation(expectedClean, spokenText, expectedUth);
+
+          let status = 'wrong';
+          let rawScore = 0;
+          if (!spokenText && rs.audioUrl) {
+            status = 'partial';
+            rawScore = 0.5;
+          } else if (cmp.accuracy >= 85) {
+            status = 'correct';
+            rawScore = 1;
+          } else if (cmp.accuracy >= 55) {
+            status = 'partial';
+            rawScore = 0.5;
+          }
+
+          finalizeQuestion(q, {
+            status,
+            rawScore,
+            accuracy: spokenText ? cmp.accuracy : null,
+            tokens: spokenText ? cmp.tokens : [],
+            userText: spokenText,
+            userAudioUrl: rs.audioUrl,
+            autoNote: !spokenText && rs.audioUrl
+              ? 'تم حفظ تسجيلك الصوتي للمراجعة — قارنه بتلاوة القارئ واعتمد درجتك بالأسفل'
+              : `نسبة التطابق اللفظي التقريبية: ${cmp.accuracy}%`
+          });
+
+          // Disable inputs after grading
+          const panel = $('interactionArea').querySelector('.recite-panel');
+          if (panel) panel.classList.add('hidden');
+          renderFeedbackPanel(q, { showDiff: true, showAudioCompare: true, showOverride: true });
+        }, waitMs);
+      }
+
+      // ---------- MCQ UI ----------
+      function renderMCQ(area, q) {
+        const isTwoCol = q.type === 'identify_surah' || q.type === 'missing_word';
+        const list = document.createElement('div');
+        list.className = 'options-list' + (isTwoCol ? ' grid-2' : '');
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.dataset.idx = i;
+          btn.innerHTML = `
+            <span class="option-key">${AR_KEYS[i] || i + 1}</span>
+            <span class="option-content ${opt.isUiText ? '' : 'quran'}">${escapeHtml(opt.label)}</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (state.currentAnswered) return;
+            const correctIdx = q.options.findIndex(o => o.isCorrect);
+            list.querySelectorAll('.option-btn').forEach((b, bi) => {
+              b.disabled = true;
+              if (bi === correctIdx) b.classList.add('correct');
+              else if (bi === i && !opt.isCorrect) b.classList.add('wrong');
+            });
+
+            if (q.type === 'missing_word') {
+              const parts = q.maskedText.split('__BLANK__');
+              $('qAyahText').innerHTML = `${escapeHtml(parts[0])}<span class="ayah-blank" style="border-style:solid;color:var(--success);border-color:var(--success);">${escapeHtml(q.missingAnswer)}</span>${escapeHtml(parts[1] || '')} <span class="ayah-num">${toArabicDigits(q.promptAyahs[0][1])}</span>`;
+            }
+
+            finalizeQuestion(q, {
+              status: opt.isCorrect ? 'correct' : 'wrong',
+              rawScore: opt.isCorrect ? 1 : 0,
+              userText: opt.label,
+              autoNote: opt.isCorrect ? 'إجابة موفّقة، أحسنت!' : `إجابتك: ${opt.label}`
+            });
+            renderFeedbackPanel(q, { showAudioCompare: true });
+          });
+          list.appendChild(btn);
+        });
+        area.appendChild(list);
+      }
+
+      // ---------- Order Ayahs UI ----------
+      function renderOrderUI(area, q) {
+        area.innerHTML = `
+          <div class="order-zone">
+            <div class="order-zone-label">ترتيبك (اضغط على آية لإرجاعها):</div>
+            <div id="chosenOrderList"><div style="color:var(--text-soft);font-size:0.86rem;padding:6px 4px;">اختر الآيات من الأسفل بالترتيب من الأولى إلى الأخيرة</div></div>
+          </div>
+          <div class="order-zone" style="border-style:solid;">
+            <div class="order-zone-label">الآيات المبعثرة:</div>
+            <div id="poolOrderList"></div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="checkOrderBtn" disabled>تأكيد الترتيب</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetOrderBtn">إعادة الترتيب</button>
+          </div>
+        `;
+
+        function drawOrder() {
+          const chosenWrap = $('chosenOrderList');
+          const poolWrap = $('poolOrderList');
+          if (!state.selectedOrder.length) {
+            chosenWrap.innerHTML = '<div style="color:var(--text-soft);font-size:0.86rem;padding:6px 4px;">اختر الآيات من الأسفل بالترتيب من الأولى إلى الأخيرة</div>';
+          } else {
+            chosenWrap.innerHTML = '';
+            state.selectedOrder.forEach((ayah, pos) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'order-item';
+              btn.disabled = state.currentAnswered;
+              btn.innerHTML = `<span class="order-badge">${pos + 1}</span><span class="option-content quran">${escapeHtml(ayah[2])}</span>`;
+              btn.addEventListener('click', () => {
+                if (state.currentAnswered) return;
+                state.selectedOrder.splice(pos, 1);
+                drawOrder();
+              });
+              chosenWrap.appendChild(btn);
+            });
+          }
+
+          const chosenIds = new Set(state.selectedOrder.map(a => a[0]));
+          const remaining = q.shuffledAyahs.filter(a => !chosenIds.has(a[0]));
+          poolWrap.innerHTML = remaining.length ? '' : '<div style="color:var(--success);font-size:0.86rem;padding:6px 4px;">تم اختيار جميع الآيات — اضغط «تأكيد الترتيب»</div>';
+          remaining.forEach(ayah => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'order-item';
+            btn.disabled = state.currentAnswered;
+            btn.innerHTML = `<span class="option-content quran">${escapeHtml(ayah[2])}</span>`;
+            btn.addEventListener('click', () => {
+              if (state.currentAnswered) return;
+              state.selectedOrder.push(ayah);
+              drawOrder();
+            });
+            poolWrap.appendChild(btn);
+          });
+
+          $('checkOrderBtn').disabled = state.selectedOrder.length !== q.targetAyahs.length || state.currentAnswered;
+        }
+
+        $('resetOrderBtn').addEventListener('click', () => {
+          if (state.currentAnswered) return;
+          state.selectedOrder = [];
+          drawOrder();
+        });
+
+        $('checkOrderBtn').addEventListener('click', () => {
+          if (state.currentAnswered || state.selectedOrder.length !== q.targetAyahs.length) return;
+          let exactPositions = 0;
+          state.selectedOrder.forEach((a, i) => {
+            if (a[0] === q.targetAyahs[i][0]) exactPositions++;
+          });
+          const allRight = exactPositions === q.targetAyahs.length;
+          const status = allRight ? 'correct' : exactPositions >= Math.ceil(q.targetAyahs.length / 2) ? 'partial' : 'wrong';
+          const rawScore = allRight ? 1 : status === 'partial' ? 0.5 : 0;
+
+          finalizeQuestion(q, {
+            status,
+            rawScore,
+            userText: `${exactPositions} من ${q.targetAyahs.length} في موضعها الصحيح`,
+            autoNote: allRight ? 'ترتيب متقن، بارك الله فيك!' : `${exactPositions} من أصل ${q.targetAyahs.length} آيات في مكانها الصحيح`
+          });
+
+          // Highlight order items
+          document.querySelectorAll('#chosenOrderList .order-item').forEach((el, i) => {
+            el.disabled = true;
+            el.classList.add(state.selectedOrder[i][0] === q.targetAyahs[i][0] ? 'correct' : 'wrong');
+          });
+          $('checkOrderBtn').classList.add('hidden');
+          $('resetOrderBtn').classList.add('hidden');
+          renderFeedbackPanel(q, { showAudioCompare: true });
+        });
+
+        drawOrder();
+      }
+
+      // ---------- Finalize & Feedback ----------
+      function finalizeQuestion(q, data) {
+        state.currentAnswered = true;
+        const penalty = state.hintUsedThisQ ? 0.25 : 0;
+        const finalScore = Math.max(0, Number((data.rawScore - penalty).toFixed(2)));
+        q.result = {
+          ...data,
+          hintUsed: state.hintUsedThisQ,
+          score: finalScore
+        };
+        applyAudioOnlyUI(); // reveal prompt verse after answering
+        updateScoreBadge();
+        $('hintBtn').classList.add('hidden');
+        $('skipBtn').classList.add('hidden');
+        $('nextBtn').classList.remove('hidden');
+      }
+
+      function renderFeedbackPanel(q, opts = {}) {
+        const r = q.result;
+        const statusTitles = {
+          correct: '✓ إجابة صحيحة — ما شاء الله',
+          partial: '≈ إجابة قريبة / تحتاج ضبطاً يسيراً',
+          wrong: '✗ تحتاج مراجعة — لا بأس، راجع الآية الصحيحة'
+        };
+        const penaltyText = r.hintUsed ? ' (شامل خصم التلميح −0.25)' : '';
+
+        let diffHtml = '';
+        if (opts.showDiff && r.tokens && r.tokens.length) {
+          diffHtml = `
+            <div style="margin-top:10px;">
+              <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">
+                مقارنة كلماتك بالنص القرآني (أخضر: صحيح • أصفر: قريب • أحمر: مختلف/ناقص):
+              </div>
+              <div class="diff-box">
+                ${r.tokens.map(tok => `
+                  <span class="word-tok ${tok.status}" title="${tok.heard ? 'سُمِع: ' + escapeHtml(tok.heard) : 'لم تُسمع'}">
+                    ${escapeHtml(tok.word)}
+                    ${tok.status === 'miss' && tok.heard ? `<small>«${escapeHtml(tok.heard)}»</small>` : tok.status === 'miss' ? '<small>ناقصة</small>' : tok.status === 'close' ? '<small>قريبة</small>' : ''}
+                  </span>
+                `).join('')}
+              </div>
+              ${r.userText ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;"><strong>النص الملتقط:</strong> ${escapeHtml(r.userText)}</div>` : ''}
+            </div>
+          `;
+        }
+
+        const audioNums = q.targetAyahs.map(a => a[0]);
+        let audioHtml = '';
+        if (opts.showAudioCompare) {
+          audioHtml = `
+            <div class="audio-compare">
+              ${r.userAudioUrl ? `
+                <div class="audio-card">
+                  <div class="audio-card-label">تسجيل صوتك</div>
+                  <audio controls src="${r.userAudioUrl}"></audio>
+                </div>
+              ` : ''}
+              <div class="audio-card">
+                <div class="audio-card-label">التلاوة الصحيحة (${escapeHtml(RECITER_NAMES[state.reciter])})</div>
+                <button type="button" class="btn btn-sm btn-gold" id="playCorrectBtn" style="width:100%;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span id="playCorrectLabel">استمع للإجابة الصحيحة</span>
+                </button>
+                <div id="correctAudioErr" class="audio-error hidden"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        let overrideHtml = '';
+        if (opts.showOverride) {
+          overrideHtml = `
+            <div class="override-bar">
+              <span><strong>تصحيح المحفّظ / المراجعة الذاتية:</strong> هل أخطأ المتصفح في السماع؟ عدّل التقييم:</span>
+              <button type="button" class="btn btn-sm btn-success" data-ov="correct">صحيحة (1)</button>
+              <button type="button" class="btn btn-sm btn-warn" data-ov="partial">خطأ بسيط (0.5)</button>
+              <button type="button" class="btn btn-sm btn-danger" data-ov="wrong">تحتاج إعادة (0)</button>
+            </div>
+          `;
+        }
+
+        const wrap = $('feedbackArea');
+        wrap.innerHTML = `
+          <div class="feedback-panel ${r.status}">
+            <div class="feedback-title">
+              <span>${statusTitles[r.status]}</span>
+              <span style="font-size:0.88rem;">الدرجة: <span dir="ltr">${formatNum(r.score)} / 1</span>${penaltyText}</span>
+            </div>
+            ${r.autoNote ? `<div style="font-size:0.88rem;color:var(--text-muted);">${escapeHtml(r.autoNote)}</div>` : ''}
+            ${diffHtml}
+            <div class="correct-ayah-box">
+              <div class="correct-ayah-label">النص الصحيح — ${escapeHtml(q.surahName)}</div>
+              <p class="ayah-text">${formatAyahsHtml(q.targetAyahs)}</p>
+            </div>
+            ${audioHtml}
+            ${overrideHtml}
+          </div>
+        `;
+
+        const playBtn = $('playCorrectBtn');
+        if (playBtn) {
+          playBtn.addEventListener('click', () => {
+            if (state.activeAudio) {
+              stopAudio();
+              const lbl = $('playCorrectLabel');
+              if (lbl) lbl.textContent = 'استمع للإجابة الصحيحة';
+              return;
+            }
+            $('correctAudioErr').classList.add('hidden');
+            playAudioSequence(
+              audioNums,
+              status => {
+                const lbl = $('playCorrectLabel');
+                if (!lbl) return;
+                if (status === 'loading') lbl.textContent = 'جارٍ التحميل...';
+                else if (status === 'playing') lbl.textContent = 'إيقاف التلاوة';
+                else lbl.textContent = 'استمع للإجابة الصحيحة';
+              },
+              err => {
+                const ce = $('correctAudioErr');
+                if (ce) { ce.textContent = err; ce.classList.remove('hidden'); }
+              }
+            );
+          });
+        }
+
+        wrap.querySelectorAll('[data-ov]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ov = btn.dataset.ov;
+            const raw = ov === 'correct' ? 1 : ov === 'partial' ? 0.5 : 0;
+            const penalty = q.result.hintUsed ? 0.25 : 0;
+            q.result.status = ov;
+            q.result.rawScore = raw;
+            q.result.score = Math.max(0, Number((raw - penalty).toFixed(2)));
+            q.result.autoNote = 'تم تعديل التقييم يدوياً بواسطة المحفّظ/الطالب';
+            updateScoreBadge();
+            renderFeedbackPanel(q, opts);
+            showToast('تم تحديث درجة السؤال');
+          });
+        });
+      }
+
+      // ---------- Results Screen ----------
+      function showResults() {
+        cleanupQuestionResources();
+        state.finishedAt = Date.now();
+        const qs = state.questions;
+        const total = qs.length;
+        const sumScore = qs.reduce((s, q) => s + (q.result ? q.result.score : 0), 0);
+        const pct = total ? Math.round((sumScore / total) * 100) : 0;
+        const nCorrect = qs.filter(q => q.result && q.result.status === 'correct').length;
+        const nPartial = qs.filter(q => q.result && q.result.status === 'partial').length;
+        const nWrong = qs.filter(q => !q.result || q.result.status === 'wrong').length;
+        const nHints = qs.filter(q => q.result && q.result.hintUsed).length;
+        const elapsed = state.finishedAt - state.startedAt;
+
+        let grade, msg;
+        if (pct >= 90) {
+          grade = 'ممتاز — حفظ متقن ما شاء الله';
+          msg = 'بارك الله فيك ونفع بك! ثبّت حفظك بدوام المراجعة والتلاوة في الصلاة.';
+        } else if (pct >= 75) {
+          grade = 'جيد جداً — أداء رائع';
+          msg = 'أداء جميل ويبشّر بخير! راجع المواضع البسيطة التي أخطأت فيها لتصل إلى الإتقان التام.';
+        } else if (pct >= 60) {
+          grade = 'جيد — بداية طيبة';
+          msg = 'مجهود مبارك! خصص وقتاً قصيراً لمراجعة السور الأقل درجة ثم أعد الاختبار.';
+        } else {
+          grade = 'يحتاج مراجعة وتثبيت';
+          msg = 'لا تحزن ولا تستعجل؛ القرآن يثبت بالتكرار الهادئ والاستماع للقارئ. أعد مراجعة السور الموضحة بالأسفل.';
+        }
+
+        const dateStr = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+        $('resultStudentLine').textContent = (state.studentName ? `الطالب/ـة: ${state.studentName} • ` : '') + dateStr;
+        $('scoreRing').style.setProperty('--pct', pct);
+        $('resultPct').textContent = pct + '%';
+        $('resultFraction').textContent = `${formatNum(sumScore)} / ${total}`;
+        $('resultGrade').textContent = grade;
+        $('resultMsg').textContent = msg;
+        $('statCorrect').textContent = nCorrect;
+        $('statPartial').textContent = nPartial;
+        $('statWrong').textContent = nWrong;
+        $('statHints').textContent = nHints;
+        $('statTime').textContent = formatDuration(elapsed);
+
+        // Surah breakdown
+        const sMap = new Map();
+        qs.forEach(q => {
+          if (!sMap.has(q.surahNum)) sMap.set(q.surahNum, { name: q.surahName, num: q.surahNum, score: 0, count: 0 });
+          const entry = sMap.get(q.surahNum);
+          entry.score += q.result ? q.result.score : 0;
+          entry.count++;
+        });
+        const sArr = Array.from(sMap.values()).sort((a, b) => (a.score / a.count) - (b.score / b.count));
+        $('surahBreakdown').innerHTML = sArr.map(s => {
+          const sp = Math.round((s.score / s.count) * 100);
+          const color = sp >= 85 ? 'var(--success)' : sp >= 55 ? 'var(--warn)' : 'var(--danger)';
+          return `
+            <div class="surah-bar-row">
+              <strong>${escapeHtml(s.name)}</strong>
+              <div class="surah-bar-track"><div class="surah-bar-fill" style="width:${sp}%;background:${color};"></div></div>
+              <span style="text-align:left;font-weight:700;color:${color};">${sp}%</span>
+            </div>
+          `;
+        }).join('');
+
+        // Detailed review
+        $('reviewList').innerHTML = qs.map((q, idx) => {
+          const r = q.result || { status: 'wrong', score: 0 };
+          const stLabel = r.status === 'correct' ? 'صحيح' : r.status === 'partial' ? 'جزئي' : 'مراجعة';
+          return `
+            <div class="review-item">
+              <div class="review-item-head">
+                <div>
+                  <strong>${idx + 1}. ${escapeHtml(TYPE_LABELS[q.type])}</strong>
+                  <span style="color:var(--gold);font-size:0.86rem;margin-right:8px;">${escapeHtml(q.surahName)}</span>
+                </div>
+                <span class="status-pill ${r.status}">${stLabel} (<span dir="ltr">${formatNum(r.score)} / 1</span>)</span>
+              </div>
+              <div style="font-family:var(--font-quran);font-size:1.25rem;line-height:1.9;color:var(--text);">
+                ${formatAyahsHtml(q.targetAyahs)}
+              </div>
+              ${r.userText ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;"><strong>إجابتك:</strong> ${escapeHtml(r.userText)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Retry wrong toggle
+        const wrongQs = qs.filter(q => !q.result || q.result.status !== 'correct');
+        $('retryWrongBtn').classList.toggle('hidden', wrongQs.length === 0);
+
+        // Save history
+        saveHistoryEntry({
+          date: new Date().toISOString(),
+          student: state.studentName || '',
+          pct,
+          score: Number(sumScore.toFixed(2)),
+          total,
+          elapsed,
+          mode: state.mode,
+          surahs: sArr.map(s => ({ num: s.num, name: s.name, score: Number(s.score.toFixed(2)), count: s.count }))
+        });
+
+        quizScreen.classList.add('hidden');
+        resultsScreen.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      $('retryWrongBtn').addEventListener('click', () => {
+        const wrongQs = state.questions.filter(q => !q.result || q.result.status !== 'correct');
+        if (!wrongQs.length) return;
+        startExam(wrongQs.map(q => ({ ...q, result: null })));
+      });
+
+      $('newExamSameBtn').addEventListener('click', () => startExam(null));
+      $('backToHomeBtn').addEventListener('click', goHome);
+      $('printResultBtn').addEventListener('click', () => window.print());
+
+      $('copySummaryBtn').addEventListener('click', async () => {
+        const qs = state.questions;
+        const sumScore = qs.reduce((s, q) => s + (q.result ? q.result.score : 0), 0);
+        const pct = Math.round((sumScore / qs.length) * 100);
+        const weak = [];
+        const sMap = new Map();
+        qs.forEach(q => {
+          if (!sMap.has(q.surahName)) sMap.set(q.surahName, { s: 0, c: 0 });
+          sMap.get(q.surahName).s += q.result ? q.result.score : 0;
+          sMap.get(q.surahName).c++;
+        });
+        sMap.forEach((v, k) => { if (v.s / v.c < 0.75) weak.push(k); });
+
+        const lines = [
+          '📖 نتيجة اختبار المحفّظ (جزء عمّ وتبارك)',
+          state.studentName ? `الطالب/ـة: ${state.studentName}` : null,
+          `الدرجة: ${formatNum(sumScore)} / ${qs.length} (${pct}%)`,
+          `التقدير: ${$('resultGrade').textContent}`,
+          `الزمن: ${$('statTime').textContent}`,
+          weak.length ? `سور تحتاج مراجعة: ${weak.join('، ')}` : 'ما شاء الله، لا توجد سور ضعيفة في هذا الاختبار!'
+        ].filter(Boolean).join('\n');
+
+        try {
+          await navigator.clipboard.writeText(lines);
+          showToast('تم نسخ ملخص النتيجة — يمكنك إرساله الآن');
+        } catch {
+          showToast('تعذّر النسخ التلقائي');
+        }
+      });
+
+      // ---------- History Modal ----------
+      $('historyBtn').addEventListener('click', openHistory);
+      $('closeHistoryBtn').addEventListener('click', () => $('historyModal').classList.add('hidden'));
+      $('historyModal').addEventListener('click', e => {
+        if (e.target === $('historyModal')) $('historyModal').classList.add('hidden');
+      });
+
+      function openHistory() {
+        const hist = loadHistory();
+        const box = $('historyContent');
+        if (!hist.length) {
+          box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:32px 10px;">لا توجد اختبارات سابقة محفوظة بعد.<br/>ابدأ أول اختبار وسيتم حفظ تقدمك تلقائياً في هذا المتصفح.</div>';
+        } else {
+          const avg = Math.round(hist.reduce((a, h) => a + h.pct, 0) / hist.length);
+          const agg = new Map();
+          hist.forEach(h => {
+            (h.surahs || []).forEach(s => {
+              if (!agg.has(s.num)) agg.set(s.num, { name: s.name, score: 0, count: 0 });
+              const e = agg.get(s.num);
+              e.score += s.score; e.count += s.count;
+            });
+          });
+          const weakSurahs = Array.from(agg.values())
+            .map(e => ({ ...e, pct: Math.round((e.score / e.count) * 100) }))
+            .filter(e => e.pct < 80)
+            .sort((a, b) => a.pct - b.pct)
+            .slice(0, 6);
+
+          box.innerHTML = `
+            <div class="result-stats" style="margin-top:0;margin-bottom:16px;">
+              <div class="r-stat"><strong>${hist.length}</strong><span>اختبارات منجزة</span></div>
+              <div class="r-stat"><strong style="color:var(--primary);">${avg}%</strong><span>متوسط الدرجات</span></div>
+            </div>
+            ${weakSurahs.length ? `
+              <div style="margin-bottom:16px;">
+                <div class="section-label" style="font-size:0.9rem;">سور يُنصح بمراجعتها</div>
+                <div class="surah-breakdown">
+                  ${weakSurahs.map(s => `
+                    <div class="surah-bar-row">
+                      <strong>${escapeHtml(s.name)}</strong>
+                      <div class="surah-bar-track"><div class="surah-bar-fill" style="width:${s.pct}%;background:${s.pct >= 55 ? 'var(--warn)' : 'var(--danger)'};"></div></div>
+                      <span style="text-align:left;font-weight:700;">${s.pct}%</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+            <div class="section-label" style="font-size:0.9rem;">آخر الاختبارات</div>
+            ${hist.slice(0, 15).map(h => {
+              const d = new Date(h.date).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              const cls = h.pct >= 85 ? 'correct' : h.pct >= 60 ? 'partial' : 'wrong';
+              return `
+                <div class="history-entry">
+                  <div>
+                    <strong>${h.student ? escapeHtml(h.student) + ' — ' : ''}<span dir="ltr">${formatNum(h.score)} / ${h.total}</span></strong>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">${d} • ${formatDuration(h.elapsed || 0)}</div>
+                  </div>
+                  <span class="status-pill ${cls}">${h.pct}%</span>
+                </div>
+              `;
+            }).join('')}
+            <div style="text-align:left;margin-top:12px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearHistoryBtn">مسح السجل</button>
+            </div>
+          `;
+          $('clearHistoryBtn').addEventListener('click', () => {
+            if (!confirm('هل تريد مسح جميع نتائج الاختبارات السابقة؟')) return;
+            localStorage.removeItem(STORAGE_HISTORY);
+            openHistory();
+          });
+        }
+        $('historyModal').classList.remove('hidden');
+      }
+
+      // Keyboard shortcuts (desktop convenience)
+      document.addEventListener('keydown', e => {
+        if (quizScreen.classList.contains('hidden')) return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'Enter' && state.currentAnswered && !$('nextBtn').classList.contains('hidden')) {
+          $('nextBtn').click();
+        }
+        if (!state.currentAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+          const btn = $('interactionArea').querySelector(`.option-btn[data-idx="${Number(e.key) - 1}"]`);
+          if (btn && !btn.disabled) btn.click();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
