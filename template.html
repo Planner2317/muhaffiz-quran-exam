@@ -1815,6 +1815,21 @@
       margin-bottom: 12px;
     }
 
+    .mushaf-alert.soft {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .mushaf-live-opts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+
     .mushaf-alert.ok {
       background: var(--success-soft);
       border-color: var(--success-border);
@@ -2883,6 +2898,16 @@
             <div class="mic-status" id="mushafMicStatus">اضغط الميكروفون وابدأ التلاوة بالترتيب</div>
           </div>
 
+          <div class="mushaf-live-opts">
+            <select id="mushafLiveLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.8rem;" title="لهجة التعرف الصوتي">
+              <option value="ar-SA">فصحى / السعودية (ar-SA)</option>
+              <option value="ar-EG">العربية / مصر (ar-EG)</option>
+            </select>
+            <select id="mushafToleranceSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.8rem;" title="حساسية مطابقة الكلمات">
+              <option value="tolerant">حساسية: مرن (موصى به للصوت)</option>
+              <option value="strict">حساسية: دقيق (صارم)</option>
+            </select>
+          </div>
           <div id="mushafHeardLine" style="text-align:center;font-size:0.86rem;color:var(--text-muted);min-height:22px;margin-bottom:6px;"></div>
           <div id="mushafErrorBox" class="audio-error hidden"></div>
 
@@ -3105,6 +3130,7 @@
           errorMode: prefs.mErrorMode || 'strict',
           revealMode: prefs.mRevealMode || 'all',
           beep: prefs.mBeep !== false,
+          tolerance: prefs.mTolerance || 'tolerant',
           active: false,
           title: '',
           subMeta: '',
@@ -3124,6 +3150,7 @@
           audioStarted: false,
           gotAnyResult: false,
           consumedFinals: 0,
+          interimConsumed: new Map(),
           lastErrorTokenAt: 0,
           lastHeardText: '',
           ignoreIntroCount: 0,
@@ -3231,23 +3258,122 @@
         const map = {
           'الرحمان': 'الرحمن',
           'السموات': 'السماوات',
+          'السماوت': 'السماوات',
           'الصلوه': 'الصلاه',
           'الزكوه': 'الزكاه',
           'الحيوه': 'الحياه',
           'ذالك': 'ذلك',
+          'زالك': 'ذلك',
           'هاذا': 'هذا',
           'هاذه': 'هذه',
           'هاولاء': 'هؤلاء',
           'اولائك': 'اولئك',
+          'اوليك': 'اولئك',
           'لكن': 'لاكن',
           'شي': 'شيء',
           'مرضاه': 'مرضات',
-          'جنات': 'جنات',
           'ربوا': 'ربا',
           'الربوا': 'الربا',
+          'يومنون': 'يؤمنون',
+          'مومن': 'مؤمن',
+          'مومنين': 'مؤمنين',
+          'موقنون': 'يوقنون',
+          'الاخره': 'الاخره',
+          'الاخرة': 'الاخره',
           'الله': 'الله'
         };
         return map[w] || w;
+      }
+
+      // Spoken forms of Huroof Muqatta'ah (الم in Al-Baqarah 2:1, ن in Al-Qalam 68:1, etc.)
+      const MUQATTAA_SPOKEN = {
+        'الم': [
+          ['الف', 'لام', 'ميم'],
+          ['الف', 'لم', 'ميم'],
+          ['ا', 'ل', 'م'],
+          ['الف', 'لاميم'],
+          ['الفلام', 'ميم'],
+          ['الفلاميم'],
+          ['الم']
+        ],
+        'ن': [
+          ['نون'],
+          ['ن']
+        ]
+      };
+
+      function phoneticFold(w) {
+        // Gentle Egyptian/Arabic ASR phonetic folding (used only as soft secondary match)
+        return canonicalWord(w)
+          .replace(/ذ/g, 'ز')
+          .replace(/ث/g, 'س')
+          .replace(/ظ/g, 'ز')
+          .replace(/ض/g, 'د');
+      }
+
+      function stripTanwinNun(w) {
+        // Handles ASR writing tanwin as trailing ن (e.g. هدن -> هدي, احدن -> احد, عليمن -> عليم)
+        if (w.length >= 3 && w.endsWith('ن')) return w.slice(0, -1);
+        return w;
+      }
+
+      function quranWordScore(spoken, target, tolerant) {
+        const a = canonicalWord(spoken);
+        const b = canonicalWord(target);
+        if (a === b) return 1.0;
+
+        // Also match if trailing alif/ya dropped (هدا / هدى / هدن)
+        const baseSim = wordSimilarity(a, b);
+        if (baseSim >= 0.99) return 1.0;
+
+        if (tolerant) {
+          // Tanwin written as trailing ن (e.g. احدن vs احد, هدن vs هدي, غفورن vs غفور)
+          if (a.endsWith('ن') && !b.endsWith('ن') && a.length >= 3) {
+            const stripped = stripTanwinNun(a);
+            if (stripped === b || (b.length >= 3 && b.endsWith('ي') && stripped === b.slice(0, -1)) || (b.length >= 3 && b.endsWith('ا') && stripped === b.slice(0, -1))) {
+              return 0.94;
+            }
+            if (wordSimilarity(stripped, b) >= 0.8) return 0.86;
+          }
+          // Spoken tanwin as trailing ا (e.g. هدا vs هدي)
+          if (a.endsWith('ا') && b.endsWith('ي') && a.slice(0, -1) === b.slice(0, -1)) return 0.95;
+          // Phonetic fold (ذ↔ز, ث↔س, ظ↔ز, ض↔د) — great for ar-EG ASR quirks!
+          const pa = phoneticFold(a);
+          const pb = phoneticFold(b);
+          if (pa === pb) return 0.92;
+          if (a.endsWith('ن') && !b.endsWith('ن') && a.length >= 3 && phoneticFold(a.slice(0, -1)) === pb) return 0.88;
+          // Slight spelling slip inside 5+ char words (e.g. يؤمنون/يمنون, للمتقين/المتقين)
+          const phSim = wordSimilarity(pa, pb);
+          return Math.max(baseSim, phSim * 0.96);
+        }
+        return baseSim;
+      }
+
+      function expandMuqattaaInSpoken(tokens, expectedNorms) {
+        // Collapse spoken "الف لام ميم" -> "الم" if expected text contains "الم" (or "نون" -> "ن")
+        const needAlif = expectedNorms.includes('الم');
+        const needNun = expectedNorms.includes('ن');
+        if (!needAlif && !needNun) return tokens;
+        const out = [];
+        for (let i = 0; i < tokens.length; i++) {
+          let matched = false;
+          if (needAlif) {
+            for (const ph of MUQATTAA_SPOKEN['الم']) {
+              if (i + ph.length <= tokens.length && ph.every((pw, k) => wordSimilarity(tokens[i + k], pw) >= 0.82)) {
+                out.push('الم');
+                i += ph.length - 1;
+                matched = true;
+                break;
+              }
+            }
+          }
+          if (!matched && needNun && tokens[i] === 'نون') {
+            out.push('ن');
+            matched = true;
+          }
+          if (!matched) out.push(tokens[i]);
+        }
+        return out;
       }
 
       function expandMergedArabic(normText) {
@@ -3309,7 +3435,8 @@
         const displayWords = uthDisplay.length === expWords.length
           ? uthDisplay
           : (cleanDisplay.length === expWords.length ? cleanDisplay : expWords);
-        const spkWords = expandMergedArabic(normalizeArabic(spokenRaw)).split(' ').filter(Boolean);
+        const rawSpk = expandMergedArabic(normalizeArabic(spokenRaw)).split(' ').filter(Boolean);
+        const spkWords = expandMuqattaaInSpoken(rawSpk, expWords);
 
         const m = expWords.length;
         const n = spkWords.length;
@@ -3325,7 +3452,7 @@
 
         for (let i = 1; i <= m; i++) {
           for (let j = 1; j <= n; j++) {
-            const sim = wordSimilarity(expWords[i - 1], spkWords[j - 1]);
+            const sim = quranWordScore(spkWords[j - 1], expWords[i - 1], true);
             const subScore = sim >= 0.99 ? 1.0 : sim >= 0.65 ? 0.65 : sim >= 0.5 ? 0.15 : -0.6;
             const d = dp[i - 1][j - 1] + subScore;
             const u = dp[i - 1][j] + GAP;
@@ -3341,7 +3468,7 @@
         while (i > 0 || j > 0) {
           const p = ptr[i][j];
           if (i > 0 && j > 0 && p === 1) {
-            const sim = wordSimilarity(expWords[i - 1], spkWords[j - 1]);
+            const sim = quranWordScore(spkWords[j - 1], expWords[i - 1], true);
             aligned.push({ expIdx: i - 1, heard: spkWords[j - 1], sim });
             i--; j--;
           } else if (i > 0 && (j === 0 || p === 2)) {
@@ -3358,7 +3485,7 @@
         const tokens = aligned.map(item => {
           const disp = displayWords[item.expIdx] || expWords[item.expIdx];
           let status = 'miss';
-          if (item.sim >= 0.95) { status = 'match'; matched++; }
+          if (item.sim >= 0.90) { status = 'match'; matched++; }
           else if (item.sim >= 0.65) { status = 'close'; close++; }
           return { word: disp, clean: expWords[item.expIdx], heard: item.heard, status };
         });
@@ -3430,7 +3557,8 @@
             mPageNum: state.mushaf.pageNum,
             mErrorMode: state.mushaf.errorMode,
             mRevealMode: state.mushaf.revealMode,
-            mBeep: state.mushaf.beep
+            mBeep: state.mushaf.beep,
+            mTolerance: state.mushaf.tolerance
           }));
         } catch {}
       }
@@ -5881,6 +6009,21 @@
       });
       $('mushafBeepToggle').addEventListener('change', e => { state.mushaf.beep = e.target.checked; savePrefs(); });
       $('mushafLangSelect').addEventListener('change', e => { state.speechLang = e.target.value; savePrefs(); });
+      $('mushafLiveLangSelect').addEventListener('change', e => {
+        state.speechLang = e.target.value;
+        $('mushafLangSelect').value = e.target.value;
+        savePrefs();
+        if (state.mushaf.recording) {
+          stopMushafRecognition();
+          startMushafMic();
+          showToast('تم تبديل اللهجة وإعادة تشغيل الميكروفون');
+        }
+      });
+      $('mushafToleranceSelect').addEventListener('change', e => {
+        state.mushaf.tolerance = e.target.value;
+        savePrefs();
+        showToast(e.target.value === 'tolerant' ? 'الوضع المرن مفعّل (يتحمّل فروق النطق السريع)' : 'الوضع الدقيق مفعّل');
+      });
 
       function stopMushafRecognition() {
         const ms = state.mushaf;
@@ -5996,6 +6139,7 @@
         ms.elapsedMs = 0;
         ms.lastHeardText = '';
         ms.consumedFinals = 0;
+        ms.interimConsumed = new Map();
         ms.ignoreIntroCount = showBasmala ? 1 : 0;
         ms.introCheckDone = !showBasmala;
         ms.lastErrorTokenAt = 0;
@@ -6015,6 +6159,8 @@
           ? 'افتح الرابط في Chrome لتشغيل الميكروفون بشكل سليم'
           : 'اضغط الميكروفون وابدأ التلاوة بالترتيب';
         $('mushafTypeBox').classList.add('hidden');
+        $('mushafLiveLangSelect').value = state.speechLang;
+        $('mushafToleranceSelect').value = ms.tolerance;
 
         renderMushafCanvas();
         updateMushafStats();
@@ -6150,19 +6296,28 @@
         }
       }
 
-      function showMushafAlert(msg, isOk) {
+      function showMushafAlert(msg, kind) {
         const box = $('mushafAlertBox');
-        box.classList.remove('hidden', 'ok');
+        box.classList.remove('hidden', 'ok', 'soft');
+        const isOk = kind === true || kind === 'ok';
+        const isSoft = kind === 'soft';
         if (isOk) box.classList.add('ok');
+        if (isSoft) box.classList.add('soft');
         $('mushafAlertText').textContent = msg;
-        box.querySelectorAll('button').forEach(b => b.classList.toggle('hidden', !!isOk));
+        box.querySelectorAll('button').forEach(b => b.classList.toggle('hidden', isOk));
       }
 
       const INTRO_PHRASES = [
         ['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'],
         ['بسم', 'الله', 'الرحمن', 'الرحيم'],
-        ['بسم', 'الله', 'الرحمان', 'الرحيم']
+        ['بسم', 'الله', 'الرحمان', 'الرحيم'],
+        ['اعوذ', 'بالله', 'السميع', 'العليم', 'من', 'الشيطان', 'الرجيم'],
+        ['صدق', 'الله', 'العظيم']
       ];
+
+      const SHORT_PARTICLES = new Set([
+        'و', 'في', 'من', 'ان', 'ما', 'لا', 'هو', 'هم', 'قد', 'بل', 'لم', 'لن', 'عن', 'علي', 'الي', 'الا', 'اذ', 'اذا', 'ثم', 'او', 'كم', 'له', 'لهم', 'بهم', 'فيه', 'منه'
+      ]);
 
       function stripLeadingIntro(tokens) {
         let out = tokens.slice();
@@ -6180,19 +6335,99 @@
         return out;
       }
 
-      function processMushafTokens(rawText, isFinal) {
+      // Build array of normalized token arrays from up to 5 SpeechRecognition alternatives
+      function tokenizeMushafPhrase(rawText) {
+        return expandMergedArabic(normalizeArabic(rawText)).split(' ').filter(Boolean);
+      }
+
+      function matchesMuqattaaAt(tokens, startIdx, targetNorm) {
+        const forms = MUQATTAA_SPOKEN[targetNorm];
+        if (!forms) return null;
+        for (const ph of forms) {
+          if (startIdx + ph.length <= tokens.length) {
+            if (ph.every((pw, k) => wordSimilarity(tokens[startIdx + k], pw) >= 0.80)) {
+              return { len: ph.length, complete: true };
+            }
+          } else {
+            // Check partial prefix while student is still saying "الف" -> "الف لام" -> "ميم"!
+            const avail = tokens.length - startIdx;
+            if (avail > 0 && tokens.slice(startIdx).every((tk, k) => wordSimilarity(tk, ph[k]) >= 0.80)) {
+              return { len: avail, complete: false };
+            }
+          }
+        }
+        return null;
+      }
+
+      function matchesAnyRecentWord(tok, cursor, words, tolerant) {
+        // Ignore words matching any of the last 6 revealed words (e.g. restarting an ayah for momentum!)
+        const from = Math.max(0, cursor - 6);
+        for (let idx = cursor - 1; idx >= from; idx--) {
+          if (quranWordScore(tok, words[idx].norm, tolerant) >= 0.84) return true;
+        }
+        return false;
+      }
+
+      function bestScoreAgainstAlts(altTokensList, tokIdx, targetNorm, tolerant) {
+        let best = 0;
+        let bestTok = (altTokensList[0] && altTokensList[0][tokIdx]) || '';
+        for (const toks of altTokensList) {
+          if (tokIdx >= toks.length) continue;
+          const sc = quranWordScore(toks[tokIdx], targetNorm, tolerant);
+          if (sc > best) {
+            best = sc;
+            bestTok = toks[tokIdx];
+          }
+        }
+        return { score: best, tok: bestTok };
+      }
+
+      function processMushafTokens(rawText, isFinal, altsRaw, resultKey) {
         const ms = state.mushaf;
         if (!ms.active || ms.cursor >= ms.words.length) return;
-        let tokens = expandMergedArabic(normalizeArabic(rawText)).split(' ').filter(Boolean);
-        if (!tokens.length) return;
+        const tolerant = ms.tolerance !== 'strict';
+        const matchThreshold = tolerant ? 0.72 : 0.82;
+        const interimThreshold = tolerant ? 0.80 : 0.88;
+
+        const altLists = (Array.isArray(altsRaw) && altsRaw.length ? altsRaw : [rawText])
+          .map(tokenizeMushafPhrase)
+          .filter(a => a.length > 0);
+        if (!altLists.length) return;
+
+        let tokens = altLists[0];
+
+        // Skip already-consumed tokens from the SAME SpeechRecognition result (prevents interim->final replay errors!)
+        let skipCount = 0;
+        if (resultKey !== undefined && resultKey !== null && ms.interimConsumed.has(resultKey)) {
+          skipCount = ms.interimConsumed.get(resultKey);
+          if (skipCount > tokens.length) {
+            // Browser replaced/reset the interim text with a new phrase — reset skip cleanly
+            ms.interimConsumed.delete(resultKey);
+            skipCount = 0;
+          }
+        }
+        if (skipCount > 0) {
+          if (skipCount === tokens.length) {
+            if (isFinal) ms.interimConsumed.delete(resultKey);
+            return;
+          }
+          altLists.forEach((arr, ai) => { altLists[ai] = arr.slice(skipCount); });
+          tokens = altLists[0];
+        }
 
         // Ignore Isti'adha & Basmala at start of Surah!
         if (!ms.introCheckDone && ms.cursor <= 1) {
           const stripped = stripLeadingIntro(tokens);
           if (stripped.length !== tokens.length) {
-            tokens = stripped;
+            const cut = tokens.length - stripped.length;
+            if (resultKey !== undefined && resultKey !== null && !isFinal) {
+              ms.interimConsumed.set(resultKey, skipCount + cut);
+            }
+            altLists.forEach((arr, ai) => { altLists[ai] = arr.slice(cut); });
+            tokens = altLists[0];
             if (!tokens.length) {
               $('mushafHeardLine').textContent = 'تقبّل الله — ابدأ بأول آية الآن...';
+              if (isFinal && resultKey !== undefined && resultKey !== null) ms.interimConsumed.delete(resultKey);
               return;
             }
           }
@@ -6200,68 +6435,112 @@
         }
 
         $('mushafHeardLine').textContent = `سُمِع: «${rawText.trim()}»`;
+        let consumedNow = 0;
 
-        if (!isFinal) {
-          // Interim optimistic match: reveal words instantly as spoken without triggering false errors!
-          for (const tok of tokens) {
-            if (ms.cursor >= ms.words.length) break;
-            const target = ms.words[ms.cursor];
-            if (wordSimilarity(tok, target.norm) >= 0.88) {
-              $('mushafAlertBox').classList.add('hidden');
-              revealMushafWord(ms.cursor, 'revealed', tok);
-              advanceMushafCursor();
-              updateMushafStats();
-            }
-          }
-          return;
-        }
-
-        // Final committed tokens
-        for (const tok of tokens) {
+        for (let i = 0; i < tokens.length; i++) {
           if (ms.cursor >= ms.words.length) break;
           const target = ms.words[ms.cursor];
-          const sim = wordSimilarity(tok, target.norm);
+          const tok = tokens[i];
 
-          if (sim >= 0.74) {
+          // 1) Special handling for Huroof Muqatta'ah (الم -> الف لام ميم, ن -> نون)
+          const muq = matchesMuqattaaAt(tokens, i, target.norm);
+          if (muq) {
+            if (muq.complete) {
+              $('mushafAlertBox').classList.add('hidden');
+              revealMushafWord(ms.cursor, 'revealed', tokens.slice(i, i + muq.len).join(' '));
+              advanceMushafCursor();
+              updateMushafStats();
+              consumedNow = i + muq.len;
+              i += muq.len - 1;
+              continue;
+            } else {
+              // Partial prefix ("الف" or "الف لام") — wait calmly for "ميم"!
+              $('mushafHeardLine').textContent = `أكمل الحروف المقطّعة... («${tokens.slice(i).join(' ')}»)`;
+              break;
+            }
+          }
+
+          // 2) Best direct match across up to 5 alternatives!
+          const direct = bestScoreAgainstAlts(altLists, i, target.norm, tolerant);
+          if (direct.score >= (isFinal ? matchThreshold : interimThreshold)) {
             $('mushafAlertBox').classList.add('hidden');
-            revealMushafWord(ms.cursor, 'revealed', tok);
+            revealMushafWord(ms.cursor, 'revealed', direct.tok);
             advanceMushafCursor();
             updateMushafStats();
+            consumedNow = i + 1;
             continue;
           }
 
+          // 3) Check merged 2-token spoken phrase (e.g. "و الذين" -> "والذين", "ب الغيب" -> "بالغيب")
+          if (i + 1 < tokens.length) {
+            const merged = tok + tokens[i + 1];
+            const mScore = quranWordScore(merged, target.norm, tolerant);
+            if (mScore >= (isFinal ? matchThreshold : interimThreshold)) {
+              $('mushafAlertBox').classList.add('hidden');
+              revealMushafWord(ms.cursor, 'revealed', tok + ' ' + tokens[i + 1]);
+              advanceMushafCursor();
+              updateMushafStats();
+              consumedNow = i + 2;
+              i++;
+              continue;
+            }
+          }
+
+          // Interim results NEVER raise red errors — only optimistic instant reveal!
+          if (!isFinal) continue;
+
+          // 4) Ignore echoes/restarts matching any of the last 6 revealed words
+          if (matchesAnyRecentWord(tok, ms.cursor, ms.words, tolerant)) {
+            consumedNow = i + 1;
+            continue;
+          }
+
+          // 5) Flexible lookahead for swallowed short particle (e.g. Chrome skipped "في" / "من" / "و")
+          if (tolerant && SHORT_PARTICLES.has(target.norm) && ms.cursor + 1 < ms.words.length) {
+            const nextSc = bestScoreAgainstAlts(altLists, i, ms.words[ms.cursor + 1].norm, true);
+            if (nextSc.score >= 0.85) {
+              $('mushafAlertBox').classList.add('hidden');
+              revealMushafWord(ms.cursor, 'revealed', target.display);
+              advanceMushafCursor();
+              revealMushafWord(ms.cursor, 'revealed', nextSc.tok);
+              advanceMushafCursor();
+              updateMushafStats();
+              consumedNow = i + 1;
+              continue;
+            }
+          }
+
+          // 6) Handle genuine mismatch according to selected error mode
           if (ms.errorMode === 'strict') {
-            // Avoid counting rapid-fire repeats of the exact same wrong attempt within 900ms
-            const now = Date.now();
-            // Skip tiny filler echo if it matches the PREVIOUS already-revealed word!
-            if (ms.cursor > 0 && wordSimilarity(tok, ms.words[ms.cursor - 1].norm) >= 0.88) {
-              continue;
+            target.attempts = (target.attempts || 0) + 1;
+            // In tolerant mode, give 1 soft retry warning BEFORE counting an error; max 1 error counted per word!
+            if (tolerant && target.attempts === 1) {
+              showMushafAlert(`تنبيه بسيط: سُمِع «${tok}» — أعد نطق الكلمة بوضوح (أو اضغط «سمعني غلط»)`, 'soft');
+            } else {
+              if (!target.errorCounted) {
+                ms.errors++;
+                target.errorCounted = true;
+                playChime('error');
+              }
+              target.hadStrictError = true;
+              updateMushafWordDOM(ms.cursor);
+              showMushafAlert(`✗ لم تطابق الكلمة الحالية — سُمِع: «${tok}» • أعد نطقها صحيحة أو افتحها`, false);
             }
-            if (now - ms.lastErrorTokenAt > 700) {
-              ms.errors++;
-              ms.lastErrorTokenAt = now;
-              playChime('error');
-            }
-            target.hadStrictError = true;
-            updateMushafWordDOM(ms.cursor);
-            showMushafAlert(`✗ خطأ عند الكلمة الحالية — سُمِع: «${tok}» • أعد نطقها صحيحة أو افتحها`, false);
             updateMushafStats();
-            // Strict mode holds cursor here!
-            break;
+            consumedNow = i + 1;
+            break; // Hold cursor here in strict mode!
           } else {
-            // Flow mode: look ahead up to 4 words to resync if student skipped a word
-            if (ms.cursor > 0 && wordSimilarity(tok, ms.words[ms.cursor - 1].norm) >= 0.88) {
-              continue;
-            }
+            // Flow mode: look ahead up to 4 words to resync if student skipped words
             let foundAhead = -1;
             for (let k = 1; k <= 4 && ms.cursor + k < ms.words.length; k++) {
-              if (wordSimilarity(tok, ms.words[ms.cursor + k].norm) >= 0.80) {
+              const sc = bestScoreAgainstAlts(altLists, i, ms.words[ms.cursor + k].norm, tolerant);
+              if (sc.score >= 0.80) {
                 foundAhead = k;
                 break;
               }
             }
             if (foundAhead > 0) {
-              for (let s = 0; s < foundAhead; s++) {
+              for (let step = 0; step < foundAhead; step++) {
                 ms.errors++;
                 revealMushafWord(ms.cursor, 'error', 'ناقصة');
                 advanceMushafCursor();
@@ -6276,11 +6555,17 @@
               ms.errors++;
               revealMushafWord(ms.cursor, 'error', tok);
               playChime('error');
-              showMushafAlert(`ملاحظة: سُمِع «${tok}» بدل «${target.display}» — واصل التلاوة`, true);
+              showMushafAlert(`ملاحظة: سُمِع «${tok}» بدل «${target.display}» — واصل التلاوة`, 'ok');
               advanceMushafCursor();
             }
+            consumedNow = i + 1;
             updateMushafStats();
           }
+        }
+
+        if (resultKey !== undefined && resultKey !== null) {
+          if (isFinal) ms.interimConsumed.delete(resultKey);
+          else if (consumedNow > 0) ms.interimConsumed.set(resultKey, skipCount + consumedNow);
         }
       }
 
@@ -6292,8 +6577,9 @@
           rec.lang = state.speechLang || 'ar-SA';
           rec.continuous = !isAndroid;
           rec.interimResults = true;
-          rec.maxAlternatives = 1;
+          rec.maxAlternatives = 5;
           ms.consumedFinals = 0;
+          ms.interimConsumed = new Map();
 
           rec.onaudiostart = () => {
             ms.audioStarted = true;
@@ -6303,23 +6589,23 @@
           };
 
           rec.onresult = event => {
-            let newInterim = '';
             for (let i = ms.consumedFinals; i < event.results.length; i++) {
               const res = event.results[i];
-              const tr = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
-              if (!tr) continue;
+              const alts = [];
+              for (let a = 0; a < res.length; a++) {
+                const t = (res[a] && res[a].transcript) ? res[a].transcript.trim() : '';
+                if (t && !alts.includes(t)) alts.push(t);
+              }
+              if (!alts.length) continue;
+              ms.gotAnyResult = true;
+              ms.emptyRestarts = 0;
+
               if (res.isFinal) {
                 ms.consumedFinals = i + 1;
-                ms.gotAnyResult = true;
-                ms.emptyRestarts = 0;
-                processMushafTokens(tr, true);
+                processMushafTokens(alts[0], true, alts, i);
               } else {
-                newInterim += tr + ' ';
+                processMushafTokens(alts[0], false, alts, i);
               }
-            }
-            if (newInterim.trim()) {
-              ms.gotAnyResult = true;
-              processMushafTokens(newInterim.trim(), false);
             }
           };
 
@@ -6350,7 +6636,7 @@
             }
             setTimeout(() => {
               if (ms.recording && !ms.fatalError && ms.active) startMushafSpeechInstance();
-            }, isAndroid ? 160 : 80);
+            }, isAndroid ? 140 : 60);
           };
 
           ms.recognition = rec;
