@@ -6,12 +6,16 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>اختبار المحفّظ | قد سمع وتبارك وعمّ</title>
-  <meta name="description" content="اختبار تفاعلي لحفظ القرآن الكريم في أجزاء قد سمع وتبارك وعمّ بأسلوب المحفّظ: تسميع صوتي وتحويل مباشر لنص، مقارنة بالكلمة، استماع للتلاوة، وأسئلة متنوعة." />
+  <title>اختبار المحفّظ | قد سمع وتبارك وعمّ والبقرة</title>
+  <meta name="description" content="اختبار تفاعلي لحفظ القرآن الكريم بأسلوب المحفّظ مع محرّك TajweedFormer V4 لتسميع القرآن صوتاً بصوت ومصحف مخفي واختبارات متنوعة." />
+  <meta name="theme-color" content="#0f5c3a" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f5c3a'/%3E%3Cpath d='M16 21a5 5 0 0 1 5-5h9a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H21a5 5 0 0 1-5-5V21Z' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M48 21a5 5 0 0 0-5-5h-9a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h10a5 5 0 0 0 5-5V21Z' fill='none' stroke='%23e6cf98' stroke-width='3.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://web2.quranlab.ai/4/loader.js';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
+  <script src="./tajweed-engine.js?v=7"></script>
   <style>
     :root {
       --bg: #f8f4ea;
@@ -1856,6 +1860,260 @@
       margin-top: 12px;
     }
 
+    /* v7 TajweedFormer V4, Live Waveform & Smart Hints */
+    .tf-engine-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary-border);
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface-alt));
+    }
+
+    .tf-engine-card.needs-key {
+      border-color: var(--gold-border);
+      background: linear-gradient(135deg, var(--gold-soft), var(--surface-alt));
+    }
+
+    .tf-engine-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.86rem;
+    }
+
+    .tf-engine-info strong {
+      font-size: 0.94rem;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tf-engine-info span {
+      color: var(--text-muted);
+      font-size: 0.81rem;
+    }
+
+    .tf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .tf-pill:hover { transform: translateY(-1px); }
+
+    .tf-pill.fallback {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .tf-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .mic-wave-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin: 6px 0 4px;
+    }
+
+    .mic-wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 30px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .mic-wave-bars span {
+      width: 3.5px;
+      height: 14%;
+      min-height: 4px;
+      border-radius: 3px;
+      background: var(--primary);
+      opacity: 0.35;
+      transition: height 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .mic-wave-bars.active span {
+      opacity: 0.92;
+    }
+
+    .mic-wave-bars.low span {
+      background: var(--gold);
+    }
+
+    .mic-health-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      min-height: 18px;
+    }
+
+    .mic-health-pill.good { color: var(--success); }
+    .mic-health-pill.low { color: var(--warn); }
+    .mic-health-pill.loud { color: var(--danger); }
+
+    .tf-progress-box {
+      margin: 8px auto 6px;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .tf-progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 92, 58, 0.15);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .tf-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .m-word.tajweed-tip {
+      text-decoration: underline dotted var(--gold);
+      text-underline-offset: 4px;
+    }
+
+    .m-word.peek-shown {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1.5px dashed var(--gold-border);
+    }
+
+    .btn.hint-nudge {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+      animation: slot-pulse 1.4s infinite;
+    }
+
+    .mushaf-disclaimer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tf-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .tf-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+
+    .tf-step-num {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .tf-origin-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tf-origin-code {
+      direction: ltr;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      user-select: all;
+    }
+
+    .tf-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .tf-stat-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .tf-stat-box strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .tf-sharing-slot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
     /* Spot-the-error interactive words */
     .spot-error-words {
       display: flex;
@@ -2256,6 +2514,10 @@
       </div>
 
       <div class="topbar-actions">
+        <button class="tf-pill fallback" id="tajweedSettingsBtn" type="button" title="إعدادات محرّك التسميع القرآني TajweedFormer V4">
+          <span class="tf-dot"></span>
+          <span id="topbarEngineLabel">TajweedFormer V4</span>
+        </button>
         <button class="btn btn-sm" id="historyBtn" type="button" title="سجل الاختبارات والإحصاءات">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
           <span class="hide-xs">سجل الحفظ</span>
@@ -2699,10 +2961,21 @@
             </div>
           </div>
 
+          <div id="mushafEngineCard" class="tf-engine-card needs-key">
+            <div class="tf-engine-info">
+              <strong>
+                <span class="tf-dot" style="color:var(--primary);"></span>
+                <span id="mushafEngineCardTitle">محرّك التسميع القرآني: TajweedFormer V4</span>
+              </strong>
+              <span id="mushafEngineCardDesc">نموذج مخصّص لتلاوة القرآن (حفص) يعمل على جهازك أوفلاين بدون أخطاء الكلام العادي — مجاني بالكامل (وقف Quran Lab).</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="openTajweedFromSetupBtn">إعداد وتفعيل TajweedFormer V4</button>
+          </div>
+
           <div class="notice-box">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <div>
-              <strong>طريقة الاستخدام:</strong> ستظهر لك الصفحة <strong>فاضية بالكامل</strong>. اضغط الميكروفون وابدأ التلاوة بالترتيب (يمكنك البدء بالاستعاذة والبسملة، وسيتجاهلهما تلقائياً). كل كلمة تنطقها صح <strong>تتكشف وتظهر بالأخضر</strong> فوراً! وإذا أخطأ المتصفح في سماع كلمة صحيحة اضغط <strong>«تجاوز (صح)»</strong>، أو اضغط <strong>«افتح لي كلمة»</strong> لو نسيت.
+              <strong>طريقة الاستخدام:</strong> ستظهر لك الصفحة <strong>فاضية بالكامل</strong>. اضغط الميكروفون وابدأ التلاوة بالترتيب (يمكنك البدء بالاستعاذة والبسملة، وسيتجاهلهما تلقائياً). كل كلمة تنطقها صح <strong>تتكشف وتظهر بالأخضر</strong> فوراً! وإذا وقفت متردداً يمكنك لمس <strong>«أول حرف»</strong> أو <strong>«افتح لي كلمة»</strong>.
             </div>
           </div>
 
@@ -2853,7 +3126,11 @@
               خروج
             </button>
             <span class="q-type-badge" id="mushafModeBadge">المحفّظ الصارم</span>
-            <span class="q-type-badge" style="background:var(--gold-soft);border-color:var(--gold-border);color:var(--gold);font-size:0.74rem;">الإصدار 6</span>
+            <button type="button" class="tf-pill fallback" id="mushafEngineBadge" title="تغيير أو تفعيل محرك التسميع">
+              <span class="tf-dot"></span>
+              <span id="mushafEngineBadgeText">محرّك المتصفح</span>
+            </button>
+            <span class="q-type-badge" style="background:var(--gold-soft);border-color:var(--gold-border);color:var(--gold);font-size:0.74rem;">الإصدار 7</span>
           </div>
           <span class="mic-live-badge" id="mushafLiveBadge"><span class="mic-live-dot"></span>جاهز للبدء</span>
         </div>
@@ -2887,7 +3164,7 @@
         </div>
 
         <div class="mushaf-controls-card">
-          <div class="recite-center" style="padding:2px 0 8px;">
+          <div class="recite-center" style="padding:2px 0 4px;">
             <button type="button" class="mic-btn" id="mushafMicBtn" aria-label="بدء أو إيقاف التسميع">
               <svg id="mushafMicIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -2902,8 +3179,21 @@
             <div class="mic-status" id="mushafMicStatus">اضغط الميكروفون وابدأ التلاوة بالترتيب</div>
           </div>
 
+          <div class="mic-wave-wrap" id="mushafWaveWrap">
+            <div class="mic-wave-bars" id="mushafWaveBars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="mic-health-pill" id="mushafMicHealth">جاهز لالتقاط صوتك</div>
+          </div>
+
+          <div id="mushafModelProgress" class="tf-progress-box hidden">
+            <div id="mushafModelProgressText">جارٍ تجهيز نموذج TajweedFormer V4...</div>
+            <div class="tf-progress-track"><div class="tf-progress-fill" id="mushafModelProgressFill"></div></div>
+          </div>
+
           <div class="mushaf-live-opts">
-            <select id="mushafLiveLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.8rem;" title="لهجة التعرف الصوتي">
+            <select id="mushafLiveLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.8rem;" title="لهجة محرك المتصفح">
               <option value="ar-SA">فصحى / السعودية (ar-SA)</option>
               <option value="ar-EG">العربية / مصر (ar-EG)</option>
             </select>
@@ -2917,6 +3207,7 @@
           <div id="mushafErrorBox" class="audio-error hidden"></div>
 
           <div class="mushaf-action-row">
+            <button type="button" class="btn btn-sm btn-gold" id="mushafPeekBtn" title="إظهار أول حرفين من الكلمة دون خصم">أول حرف</button>
             <button type="button" class="btn btn-sm btn-gold" id="mushafHintWordBtn">افتح لي كلمة</button>
             <button type="button" class="btn btn-sm btn-gold" id="mushafHintAyahBtn">افتح الآية</button>
             <button type="button" class="btn btn-sm btn-success" id="mushafSkipOkBtn">تجاوز (صح)</button>
@@ -2928,6 +3219,10 @@
           <div id="mushafTypeBox" class="hidden" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
             <input id="mushafTypeInput" class="input-field" style="flex:1;min-width:200px;" type="text" placeholder="اكتب كلمة أو آية واضغط إدخال لكشفها في الصفحة..." />
             <button type="button" class="btn btn-primary btn-sm" id="mushafTypeSubmitBtn">تحقق</button>
+          </div>
+
+          <div class="mushaf-disclaimer">
+            التصحيح الآلي للتلاوة وسيلة مساعدة للحفظ وقد يخطئ أحياناً ولا يُغني عن التلقّي والمراجعة على شيخ مُجيز.
           </div>
         </div>
       </section>
@@ -2975,7 +3270,7 @@
     </main>
 
     <footer class="app-footer">
-      النص القرآني موثّق بالرسم العثماني (سورة البقرة + أجزاء قد سمع وتبارك وعمّ — مصدر AlQuran Cloud / Tanzil) • التلاوة الصوتية عبر شبكة Islamic Network • <strong>الإصدار 6</strong>
+      النص القرآني موثّق بالرسم العثماني (سورة البقرة + أجزاء قد سمع وتبارك وعمّ — مصدر AlQuran Cloud / Tanzil) • محرّك التلاوة: <strong>TajweedFormer V4</strong> (وقف Quran Lab) • <strong>الإصدار 7</strong>
     </footer>
   </div>
 
@@ -2987,6 +3282,80 @@
         <button type="button" class="btn btn-sm" id="closeHistoryBtn">إغلاق</button>
       </div>
       <div id="historyContent"></div>
+    </div>
+  </div>
+
+  <!-- TajweedFormer V4 Engine Modal -->
+  <div id="tajweedModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="tajweedModalTitle">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <h2 id="tajweedModalTitle">محرّك التسميع القرآني — TajweedFormer V4</h2>
+        <button type="button" class="btn btn-sm" id="closeTajweedModalBtn">إغلاق</button>
+      </div>
+
+      <div class="tf-status-grid">
+        <div class="tf-stat-box">المحرك النشط<strong id="tfModalActiveEngine">—</strong></div>
+        <div class="tf-stat-box">حالة النموذج<strong id="tfModalModelState">—</strong></div>
+        <div class="tf-stat-box">حجم الكاش المحلي<strong id="tfModalStorage" dir="ltr">0 MB</strong></div>
+      </div>
+
+      <div style="margin:10px 0;">
+        <label class="section-label" for="tfEnginePrefSelect">اختيار محرّك الصوت</label>
+        <select id="tfEnginePrefSelect" class="input-field" style="font-size:0.88rem;">
+          <option value="auto">تلقائي — TajweedFormer V4 عند التفعيل، وإلا محرك المتصفح (موصى به)</option>
+          <option value="tajweedformer">TajweedFormer V4 فقط (أعلى دقة للقرآن • يعمل أوفلاين)</option>
+          <option value="webspeech">محرّك المتصفح فقط (Web Speech API)</option>
+        </select>
+      </div>
+
+      <div style="margin:12px 0;">
+        <label class="section-label" for="tfKeyInput">مفتاح الويب المجاني (Web Key من sdk.quranlab.ai)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="tfKeyInput" class="input-field" dir="ltr" type="text" placeholder="qlk_v1_..." style="flex:1;min-width:210px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.86rem;" />
+          <button type="button" class="btn btn-primary btn-sm" id="tfSaveAndLoadBtn">حفظ وتفعيل النموذج</button>
+        </div>
+        <div id="tfModalMsg" class="audio-error hidden" style="margin-top:8px;"></div>
+        <div id="tfModalProgress" class="tf-progress-box hidden" style="max-width:none;">
+          <div id="tfModalProgressText">جارٍ تحميل نموذج TajweedFormer V4 (~56 ميجا)...</div>
+          <div class="tf-progress-track"><div class="tf-progress-fill" id="tfModalProgressFill"></div></div>
+        </div>
+      </div>
+
+      <div class="tf-steps">
+        <div class="tf-step">
+          <span class="tf-step-num">1</span>
+          <div>افتح بوابة <a href="https://sdk.quranlab.ai" target="_blank" rel="noopener" style="color:var(--primary);font-weight:800;">sdk.quranlab.ai</a> وسجّل دخولك مجاناً بحساب <strong>Hugging Face</strong> (الموافقة فورية للمشاريع المجانية).</div>
+        </div>
+        <div class="tf-step">
+          <span class="tf-step-num">2</span>
+          <div>أنشئ مفتاح من نوع <strong>Web Key</strong> وأضف رابط موقعك التالي في قائمة الـ Origins:
+            <div class="tf-origin-row">
+              <code class="tf-origin-code" id="tfOriginText">https://planner2317.github.io</code>
+              <button type="button" class="btn btn-sm" id="tfCopyOriginBtn" style="padding:4px 10px;font-size:0.78rem;">نسخ الرابط</button>
+            </div>
+          </div>
+        </div>
+        <div class="tf-step">
+          <span class="tf-step-num">3</span>
+          <div>الصق المفتاح (<code>qlk_v1_...</code>) بالأعلى واضغط <strong>«حفظ وتفعيل النموذج»</strong> — سيُحمَّل مرة واحدة (~56 ميجا) ويعمل بعدها <strong>أوفلاين</strong> بدقة فائقة للقرآن!</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" class="btn btn-sm btn-gold" id="tfSelfTestBtn">اختبار النموذج (عينة تلاوة بدون مايك)</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="tfRemoveCacheBtn">حذف ملفات النموذج من المتصفح</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="tfClearKeyBtn">مسح المفتاح</button>
+      </div>
+      <div id="tfSelfTestOut" class="hidden" style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--success-soft);border:1px solid var(--success-border);color:var(--success);font-size:0.84rem;font-weight:700;"></div>
+
+      <div id="tfSharingWrap" class="tf-sharing-slot hidden">
+        <div class="section-label" style="margin-bottom:6px;">إعدادات مشاركة التلاوة لتحسين النماذج القرآنية (اختياري)</div>
+        <div id="tfSharingSlot"></div>
+      </div>
+
+      <div class="mushaf-disclaimer" style="margin-top:12px;">
+        TajweedFormer V4 وقف خيري غير ربحي من <strong>Quran Lab</strong> (ترخيص NPL-1.3) — مجاني تماماً ويعمل داخل جهازك. التصحيح الآلي قد يخطئ أحياناً ولا يُغني عن التلقّي على شيخ مُجيز.
+      </div>
     </div>
   </div>
 
@@ -3162,7 +3531,19 @@
           lastHeardText: '',
           ignoreIntroCount: 0,
           introCheckDone: false,
-          lastPassages: null
+          lastPassages: null,
+          tfActive: false,
+          tfSession: null,
+          tfMic: null,
+          tfTracker: null,
+          tfLastDecoded: null,
+          tfRolloverTimer: null,
+          tfSilentChunks: 0,
+          hesitationTimerId: null,
+          lastWordActivityAt: 0,
+          waveStream: null,
+          waveCtx: null,
+          waveRaf: null
         },
         recState: {
           recording: false,
@@ -3183,7 +3564,13 @@
           gotAnyResult: false,
           fatalError: false,
           emptyRestarts: 0,
-          stopWaitResolve: null
+          stopWaitResolve: null,
+          tfActive: false,
+          tfSession: null,
+          tfMic: null,
+          tfLastDecoded: null,
+          tfPcmChunks: [],
+          tfSampleRate: 16000
         }
       };
 
@@ -3660,6 +4047,32 @@
         clearTimeout(rs.watchdogId);
         rs.watchdogId = null;
 
+        if (rs.tfMic) {
+          const mic = rs.tfMic;
+          rs.tfMic = null;
+          try { mic.close(); } catch {}
+        }
+        if (rs.tfSession) {
+          const sess = rs.tfSession;
+          rs.tfSession = null;
+          try {
+            if (discard) sess.cancel().catch(() => {});
+            else sess.finish().then(h => {
+              if (h && typeof h.decoded === 'function') rs.tfLastDecoded = h.decoded();
+            }).catch(() => {});
+          } catch {}
+        }
+        if (!discard && rs.tfActive && rs.tfPcmChunks && rs.tfPcmChunks.length && window.MuhaffizTajweed) {
+          if (rs.audioUrl) { URL.revokeObjectURL(rs.audioUrl); rs.audioUrl = null; }
+          const wav = window.MuhaffizTajweed.encodeFloat32ChunksToWavBlob(rs.tfPcmChunks, rs.tfSampleRate || 16000);
+          if (wav) rs.audioUrl = URL.createObjectURL(wav);
+        }
+        const examWave = $('examWaveBars');
+        if (examWave) {
+          examWave.classList.remove('active', 'low');
+          if (window.MuhaffizTajweed) window.MuhaffizTajweed.updateWaveformBars(examWave, 0, false);
+        }
+
         if (rs.recognition) {
           const rec = rs.recognition;
           rs.recognition = null;
@@ -3696,7 +4109,40 @@
         rs.watchdogId = null;
         setMicLiveBadge(false);
 
+        const examWave = $('examWaveBars');
+        if (examWave) {
+          examWave.classList.remove('active', 'low');
+          if (window.MuhaffizTajweed) window.MuhaffizTajweed.updateWaveformBars(examWave, 0, false);
+        }
+
         const waits = [];
+        if (rs.tfMic) {
+          const mic = rs.tfMic;
+          rs.tfMic = null;
+          try { mic.close(); } catch {}
+        }
+        if (rs.tfSession) {
+          const sess = rs.tfSession;
+          rs.tfSession = null;
+          waits.push(
+            sess.finish().then(heads => {
+              if (heads && typeof heads.decoded === 'function') {
+                const dec = heads.decoded();
+                rs.tfLastDecoded = dec;
+                if (window.MuhaffizTajweed && dec && dec.tokens) {
+                  const ar = window.MuhaffizTajweed.tj3ToReadableArabic(dec.tokens.map(t => t.id));
+                  if (ar) rs.sessionFinal = ar;
+                }
+              }
+            }).catch(() => {})
+          );
+        }
+        if (rs.tfActive && rs.tfPcmChunks && rs.tfPcmChunks.length && window.MuhaffizTajweed) {
+          if (rs.audioUrl) { URL.revokeObjectURL(rs.audioUrl); rs.audioUrl = null; }
+          const wav = window.MuhaffizTajweed.encodeFloat32ChunksToWavBlob(rs.tfPcmChunks, rs.tfSampleRate || 16000);
+          if (wav) rs.audioUrl = URL.createObjectURL(wav);
+        }
+
         // Give SpeechRecognition a brief chance to flush final spoken words via onresult -> onend
         if (rs.recognition) {
           const rec = rs.recognition;
@@ -3751,6 +4197,9 @@
         rs.gotAnyResult = false;
         rs.fatalError = false;
         rs.emptyRestarts = 0;
+        rs.tfActive = false;
+        rs.tfLastDecoded = null;
+        rs.tfPcmChunks = [];
       }
 
       // ---------- Setup Screen Wiring ----------
@@ -4850,17 +5299,22 @@
       }
 
       function renderReciteUI(area, q) {
-        const supported = !!SpeechRecognitionAPI;
+        const useTf = !!(window.MuhaffizTajweed && window.MuhaffizTajweed.manager.shouldUseTajweedFormer());
+        const supported = useTf || !!SpeechRecognitionAPI;
         state.recState.manualMode = !supported;
 
         area.innerHTML = `
           <div class="recite-panel">
             <div class="recite-toolbar">
-              <div style="font-size:0.84rem;color:var(--text-muted);font-weight:700;">
-                ${supported ? 'جاهز للتسميع وتحويل صوتك لنص مباشرة' : 'المتصفح الحالي لا يدعم تحويل الصوت لنص — افتحه في Chrome أو اكتب إجابتك'}
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.84rem;color:var(--text-muted);font-weight:700;">
+                <button type="button" class="tf-pill ${useTf ? '' : 'fallback'}" id="examEngineBadgeBtn" title="إعدادات محرك التسميع">
+                  <span class="tf-dot"></span>
+                  <span>${useTf ? 'TajweedFormer V4 • أوفلاين' : 'محرك المتصفح (فعّل TajweedFormer)'}</span>
+                </button>
+                <span>${supported ? 'جاهز للتسميع الصوتي' : 'المتصفح الحالي لا يدعم تحويل الصوت لنص — فعّل TajweedFormer أو اكتب إجابتك'}</span>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                ${supported ? `
+                ${(!useTf && SpeechRecognitionAPI) ? `
                   <select id="speechLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.82rem;">
                     <option value="ar-SA" ${state.speechLang === 'ar-SA' ? 'selected' : ''}>فصحى / السعودية (ar-SA)</option>
                     <option value="ar-EG" ${state.speechLang === 'ar-EG' ? 'selected' : ''}>العربية / مصر (ar-EG)</option>
@@ -4874,12 +5328,12 @@
 
             ${isInAppWebView ? `
               <div class="webview-tip">
-                <strong>تنبيه مهم:</strong> يبدو أنك فتحت الاختبار داخل تطبيق (مثل واتساب). لكي يعمل <strong>تحويل الصوت إلى نص</strong> بثبات، اضغط القائمة (⋮) بالأعلى واختر <strong>«فتح في المتصفح» (Chrome)</strong>.
+                <strong>تنبيه مهم:</strong> يبدو أنك فتحت الاختبار داخل تطبيق (مثل واتساب). لكي يعمل <strong>التسميع الصوتي</strong> بثبات، اضغط القائمة (⋮) بالأعلى واختر <strong>«فتح في المتصفح» (Chrome)</strong>.
               </div>
             ` : ''}
 
             <div id="voiceInputWrap" class="${state.recState.manualMode ? 'hidden' : ''}">
-              ${supported ? `
+              ${(!useTf && SpeechRecognitionAPI) ? `
                 <div class="rec-mode-pills">
                   <button type="button" class="rec-mode-pill ${state.recMode === 'text_only' ? 'active' : ''}" data-recmode="text_only">
                     تحويل صوتي لنص فقط (الأضمن للموبايل)
@@ -4903,6 +5357,12 @@
                   </svg>
                 </button>
                 <div class="mic-status" id="micStatus">اضغط على الميكروفون وابدأ التسميع بهدوء</div>
+                <div class="mic-wave-wrap" style="margin:4px 0 2px;">
+                  <div class="mic-wave-bars" id="examWaveBars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
                   <span class="mic-live-badge" id="micLiveBadge"><span class="mic-live-dot"></span>غير نشط</span>
                   <span class="mic-timer hidden" id="micTimer">0:00</span>
@@ -4927,6 +5387,11 @@
             </div>
           </div>
         `;
+
+        const examEngineBtn = $('examEngineBadgeBtn');
+        if (examEngineBtn) {
+          examEngineBtn.addEventListener('click', () => openTajweedModal());
+        }
 
         const langSel = $('speechLangSelect');
         if (langSel) {
@@ -5174,6 +5639,87 @@
         }
       }
 
+      async function startExamTajweedRecording() {
+        const rs = state.recState;
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (!mgr || !rs.recording) return;
+        rs.tfActive = true;
+        rs.tfPcmChunks = [];
+        rs.tfLastDecoded = null;
+        try {
+          setMicLiveBadge(false, 'تجهيز TajweedFormer...');
+          $('micStatus').textContent = 'جارٍ تجهيز نموذج TajweedFormer V4...';
+          const model = await mgr.ensureModel(p => {
+            if (!rs.recording) return;
+            const pct = p && p.bytesTotal ? Math.min(100, Math.round((p.bytesDone / p.bytesTotal) * 100)) : 0;
+            $('micStatus').textContent = `جارٍ تحميل TajweedFormer لأول مرة (${pct}%)...`;
+          });
+          if (!rs.recording) return;
+          const mic = await globalThis.QuranLab.Microphone.open();
+          if (!rs.recording) { mic.close(); return; }
+          rs.tfMic = mic;
+          rs.tfSampleRate = mic.sampleRate || 16000;
+          const session = model.session({
+            sampleRate: rs.tfSampleRate,
+            heads: ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'attr_qalqalah', 'conf']
+          });
+          rs.tfSession = session;
+          rs.audioStarted = true;
+          setMicLiveBadge(true, 'TajweedFormer V4 يستمع');
+          $('micStatus').textContent = 'الميكروفون نشط (TajweedFormer V4) — اتلُ الآيات الآن';
+          const waveBars = $('examWaveBars');
+          if (waveBars) waveBars.classList.add('active');
+
+          // Feed microphone PCM blocks -> session + waveform + WAV buffer (max ~4 min)
+          const maxSamplesCap = rs.tfSampleRate * 240;
+          let storedSamples = 0;
+          (async () => {
+            try {
+              for await (const samples of mic.samples()) {
+                if (!rs.recording || rs.tfSession !== session) break;
+                const copy = new Float32Array(samples);
+                if (storedSamples + copy.length <= maxSamplesCap) {
+                  rs.tfPcmChunks.push(copy);
+                  storedSamples += copy.length;
+                }
+                const lvl = tj.analyzePcmLevel(copy);
+                if (waveBars) {
+                  waveBars.classList.toggle('low', lvl.health === 'low');
+                  tj.updateWaveformBars(waveBars, lvl.rms, true);
+                }
+                session.push(copy);
+              }
+            } catch {}
+          })();
+
+          // Stream decoded Arabic phonetic preview every 320 ms
+          (async () => {
+            try {
+              for await (const chunk of session.chunks) {
+                if (rs.tfSession !== session && !chunk.decoded.isFinal) break;
+                rs.tfLastDecoded = chunk.decoded;
+                if (chunk.decoded && chunk.decoded.tokens && chunk.decoded.tokens.length) {
+                  rs.gotAnyResult = true;
+                  const ar = tj.tj3ToReadableArabic(chunk.decoded.tokens.map(t => t.id));
+                  rs.sessionFinal = ar;
+                  rs.interimText = '';
+                  updateTranscriptDisplay();
+                }
+              }
+            } catch {}
+          })();
+        } catch (err) {
+          rs.tfActive = false;
+          const msg = mgr.formatArabicError(err);
+          showRecError(msg + (SpeechRecognitionAPI ? ' — يمكنك التبديل لمحرك المتصفح من إعدادات المحرك.' : ''), false);
+          stopRecording(false);
+          updateMicUI(false);
+          const ms = $('micStatus');
+          if (ms) ms.textContent = 'توقف الميكروفون — راجع التنبيه بالأسفل';
+        }
+      }
+
       function startRecording() {
         stopAudio(); // Avoid mic picking up sheikh audio
         const eb = $('recErrorBox');
@@ -5188,6 +5734,7 @@
         rs.audioStarted = false;
         rs.fatalError = false;
         rs.emptyRestarts = 0;
+        rs.tfActive = false;
         rs.recording = true;
         updateMicUI(true);
         updateTranscriptDisplay();
@@ -5200,11 +5747,16 @@
           if (mt) mt.textContent = `${Math.floor(rs.seconds / 60)}:${String(rs.seconds % 60).padStart(2, '0')}`;
         }, 1000);
 
+        if (window.MuhaffizTajweed && window.MuhaffizTajweed.manager.shouldUseTajweedFormer()) {
+          startExamTajweedRecording();
+          return;
+        }
+
         // CRITICAL FIX: Start SpeechRecognition SYNCHRONOUSLY inside click handler BEFORE any await getUserMedia!
         if (SpeechRecognitionAPI) {
           startSpeechInstance();
         } else {
-          showRecError('المتصفح الحالي لا يدعم تحويل الصوت لنص — استخدم Chrome أو اكتب إجابتك يدوياً.', false);
+          showRecError('المتصفح الحالي لا يدعم تحويل الصوت لنص — فعّل TajweedFormer V4 أو استخدم Chrome أو اكتب إجابتك يدوياً.', false);
         }
 
         // Only start simultaneous MediaRecorder when user explicitly runs 'both' mode (desktop default)
@@ -5262,18 +5814,44 @@
           ? (manualInput ? manualInput.value.trim() : '')
           : getFullTranscript();
 
-        if (!spokenText && !rs.audioUrl) {
+        const hasTfDecoded = !rs.manualMode && rs.tfActive && rs.tfLastDecoded && rs.tfLastDecoded.tokens && rs.tfLastDecoded.tokens.length > 0;
+        if (!spokenText && !rs.audioUrl && !hasTfDecoded) {
           showToast('سجّل تلاوتك أولاً أو اكتب الآيات ثم اضغط فحص الإجابة');
           return;
         }
 
         const expectedClean = q.targetAyahs.map(a => a[3]).join(' ');
         const expectedUth = q.targetAyahs.map(a => a[2]).join(' ');
-        const cmp = compareRecitation(expectedClean, spokenText, expectedUth);
+        let cmp;
+        let usedTajweedEngine = false;
+
+        if (hasTfDecoded && window.MuhaffizTajweed) {
+          try {
+            const expectedWords = [];
+            q.targetAyahs.forEach(a => {
+              const { displayWords, normWords } = getCleanDisplayTokens(a);
+              normWords.forEach((nw, wi) => {
+                expectedWords.push({
+                  surahNum: q.surah.n,
+                  ayahNum: a[1],
+                  display: displayWords[wi] || nw,
+                  norm: nw
+                });
+              });
+            });
+            await window.MuhaffizTajweed.manager.prepareWordsWithReference(expectedWords);
+            cmp = window.MuhaffizTajweed.comparePhoneticRecitation(expectedWords, rs.tfLastDecoded);
+            usedTajweedEngine = true;
+          } catch {
+            cmp = compareRecitation(expectedClean, spokenText, expectedUth);
+          }
+        } else {
+          cmp = compareRecitation(expectedClean, spokenText, expectedUth);
+        }
 
         let status = 'wrong';
         let rawScore = 0;
-        if (!spokenText && rs.audioUrl) {
+        if (!spokenText && !hasTfDecoded && rs.audioUrl) {
           status = 'partial';
           rawScore = 0.5;
         } else if (cmp.accuracy >= 85) {
@@ -5287,13 +5865,13 @@
         finalizeQuestion(q, {
           status,
           rawScore,
-          accuracy: spokenText ? cmp.accuracy : null,
-          tokens: spokenText ? cmp.tokens : [],
-          userText: spokenText,
+          accuracy: (spokenText || hasTfDecoded) ? cmp.accuracy : null,
+          tokens: (spokenText || hasTfDecoded) ? cmp.tokens : [],
+          userText: spokenText || (cmp && cmp.heardClean) || '',
           userAudioUrl: rs.audioUrl,
-          autoNote: !spokenText && rs.audioUrl
+          autoNote: (!spokenText && !hasTfDecoded) && rs.audioUrl
             ? 'تم حفظ تسجيلك الصوتي للمراجعة — قارنه بتلاوة القارئ واعتمد درجتك بالأسفل'
-            : `نسبة التطابق اللفظي التقريبية: ${cmp.accuracy}%`
+            : `${usedTajweedEngine ? 'تقييم TajweedFormer V4 الصوتي' : 'نسبة التطابق اللفظي التقريبية'}: ${cmp.accuracy}%`
         });
 
         const panel = $('interactionArea').querySelector('.recite-panel');
@@ -6058,15 +6636,87 @@
       });
       $('mushafToleranceSelect').addEventListener('change', e => {
         state.mushaf.tolerance = e.target.value;
+        if (state.mushaf.tfTracker) state.mushaf.tfTracker.setTolerant(e.target.value !== 'strict');
         savePrefs();
         showToast(e.target.value === 'tolerant' ? 'الوضع المرن مفعّل (يتحمّل فروق النطق السريع)' : 'الوضع الدقيق مفعّل');
       });
+
+      function stopMushafWaveMonitor() {
+        const ms = state.mushaf;
+        if (ms.waveRaf) { cancelAnimationFrame(ms.waveRaf); ms.waveRaf = null; }
+        if (ms.waveCtx) { try { ms.waveCtx.close(); } catch {} ms.waveCtx = null; }
+        if (ms.waveStream) {
+          try { ms.waveStream.getTracks().forEach(t => t.stop()); } catch {}
+          ms.waveStream = null;
+        }
+        const bars = $('mushafWaveBars');
+        if (bars) {
+          bars.classList.remove('active', 'low');
+          if (window.MuhaffizTajweed) window.MuhaffizTajweed.updateWaveformBars(bars, 0, false);
+        }
+        const health = $('mushafMicHealth');
+        if (health) {
+          health.className = 'mic-health-pill';
+          health.textContent = 'جاهز لالتقاط صوتك';
+        }
+      }
+
+      function clearMushafHesitationNudge() {
+        const ms = state.mushaf;
+        ms.lastWordActivityAt = Date.now();
+        const hb = $('mushafHintWordBtn');
+        if (hb) hb.classList.remove('hint-nudge');
+        const pb = $('mushafPeekBtn');
+        if (pb) pb.classList.remove('hint-nudge');
+      }
+
+      function reportTajweedSessionRange(sess) {
+        const ms = state.mushaf;
+        if (!sess || typeof sess.reportRecited !== 'function' || !ms.words || !ms.words.length) return;
+        try {
+          const recitedWords = ms.words.filter(w => w.status === 'revealed' || w.status === 'error');
+          if (!recitedWords.length) return;
+          // Report contiguous range within the primary surah of this session
+          const surah = recitedWords[0].surahNum;
+          const sameSurah = recitedWords.filter(w => w.surahNum === surah);
+          const ayahs = sameSurah.map(w => w.ayahNum);
+          const ayahFrom = Math.min(...ayahs);
+          const ayahTo = Math.max(...ayahs);
+          const errCount = sameSurah.filter(w => w.status === 'error' || w.errorCounted).length;
+          const outcome = errCount === 0
+            ? { correct: true }
+            : { correct: false, mistakes: Math.min(1000, errCount) };
+          sess.reportRecited(surah, ayahFrom, ayahTo, { outcome });
+        } catch {}
+      }
 
       function stopMushafRecognition() {
         const ms = state.mushaf;
         ms.recording = false;
         clearInterval(ms.timerId);
         ms.timerId = null;
+        clearInterval(ms.hesitationTimerId);
+        ms.hesitationTimerId = null;
+        clearTimeout(ms.tfRolloverTimer);
+        ms.tfRolloverTimer = null;
+        clearMushafHesitationNudge();
+
+        if (ms.tfMic) {
+          const mic = ms.tfMic;
+          ms.tfMic = null;
+          try { mic.close(); } catch {}
+        }
+        if (ms.tfSession) {
+          const sess = ms.tfSession;
+          ms.tfSession = null;
+          reportTajweedSessionRange(sess);
+          try { sess.finish().catch(() => {}); } catch {}
+        }
+        ms.tfActive = false;
+        stopMushafWaveMonitor();
+        const mp = $('mushafModelProgress');
+        if (mp) mp.classList.add('hidden');
+
         if (ms.recognition) {
           const rec = ms.recognition;
           ms.recognition = null;
@@ -6074,6 +6724,8 @@
         }
         updateMushafMicUI(false);
         setMushafBadge(false, 'متوقف مؤقتاً');
+        const stEl = $('mushafMicStatus');
+        if (stEl && ms.active) stEl.textContent = 'متوقف مؤقتاً — اضغط الميكروفون للمتابعة';
       }
 
       function setMushafBadge(listening, text) {
@@ -6187,6 +6839,8 @@
         ms.fatalError = false;
         ms.audioStarted = false;
         ms.gotAnyResult = false;
+        ms.tfTracker = null;
+        ms.tfLastDecoded = null;
 
         $('mushafModeBadge').textContent = ms.errorMode === 'strict' ? 'المحفّظ الصارم' : 'التلاوة المتواصلة';
         $('mushafBannerTitle').textContent = title;
@@ -6202,6 +6856,8 @@
         $('mushafLiveLangSelect').value = state.speechLang;
         $('mushafToleranceSelect').value = ms.tolerance;
         syncMushafLiveBeepBtn();
+        clearMushafHesitationNudge();
+        refreshEngineStatusUI();
 
         renderMushafCanvas();
         updateMushafStats();
@@ -6282,14 +6938,25 @@
         if (!w || !el) return;
         const isCur = wi === ms.cursor;
         let cls = 'm-word ';
-        if (w.status === 'hidden') cls += 'hidden-slot' + (isCur ? ' current' : '') + (isCur && w.hadStrictError ? ' strict-wrong' : '');
-        else if (w.status === 'first-shown') cls += 'first-shown' + (isCur ? ' current' : '');
-        else if (w.status === 'revealed') cls += 'revealed';
+        if (w.status === 'hidden') {
+          cls += (w.peeked ? 'peek-shown' : 'hidden-slot') + (isCur ? ' current' : '') + (isCur && w.hadStrictError ? ' strict-wrong' : '');
+        } else if (w.status === 'first-shown') cls += 'first-shown' + (isCur ? ' current' : '');
+        else if (w.status === 'revealed') cls += 'revealed' + (w.tajweedTip ? ' tajweed-tip' : '');
         else if (w.status === 'hinted') cls += 'hinted';
         else if (w.status === 'error') cls += 'error-word' + (isCur && w.hadStrictError ? ' strict-wrong' : '');
         el.className = cls;
-        el.innerHTML = w.status === 'hidden' ? '&nbsp;' : escapeHtml(w.display);
+        if (w.status === 'hidden') {
+          if (w.peeked) {
+            const peekTxt = (w.norm || w.display || '').slice(0, 2) + '…';
+            el.innerHTML = escapeHtml(peekTxt);
+          } else {
+            el.innerHTML = '&nbsp;';
+          }
+        } else {
+          el.innerHTML = escapeHtml(w.display);
+        }
         if (w.heard && w.status === 'error') el.title = `سُمِع: ${w.heard}`;
+        else if (w.tajweedTip && w.status === 'revealed') el.title = `${w.display} — ${w.tajweedTip}`;
       }
 
       function updateMushafStats() {
@@ -6303,14 +6970,17 @@
         $('mStatTime').textContent = formatDuration(Date.now() - ms.startedAt);
       }
 
-      function revealMushafWord(wi, status, heard) {
+      function revealMushafWord(wi, status, heard, tajweedTip) {
         const ms = state.mushaf;
         const w = ms.words[wi];
         if (!w) return;
         w.status = status;
         w.heard = heard || '';
         w.hadStrictError = false;
+        w.peeked = false;
+        if (tajweedTip) w.tajweedTip = tajweedTip;
         updateMushafWordDOM(wi);
+        clearMushafHesitationNudge();
         if (w.isLastInAyah && status === 'revealed') playChime('ayah');
       }
 
@@ -6321,6 +6991,8 @@
         while (ms.cursor < ms.words.length && ms.words[ms.cursor].status === 'first-shown') {
           ms.cursor++;
         }
+        if (ms.tfTracker) ms.tfTracker.setCursor(ms.cursor);
+        clearMushafHesitationNudge();
         updateMushafWordDOM(prev);
         if (ms.cursor < ms.words.length) {
           updateMushafWordDOM(ms.cursor);
@@ -6645,9 +7317,17 @@
 
           // 6) Handle genuine mismatch according to selected error mode
           if (ms.errorMode === 'strict') {
+            // Detect whether student accidentally skipped 1-2 words ahead for a much clearer cue!
+            let skippedAhead = false;
+            for (let k = 1; k <= 2 && ms.cursor + k < ms.words.length; k++) {
+              if (bestScoreAgainstAlts(altLists, i, ms.words[ms.cursor + k].norm, tolerant).score >= 0.84) {
+                skippedAhead = true;
+                break;
+              }
+            }
             target.attempts = (target.attempts || 0) + 1;
             // In tolerant mode, give 1 soft retry warning BEFORE counting an error; max 1 error counted per word!
-            if (tolerant && target.attempts === 1) {
+            if (tolerant && target.attempts === 1 && !skippedAhead) {
               showMushafAlert(`تنبيه بسيط: سُمِع «${tok}» — أعد نطق الكلمة بوضوح (أو اضغط «سمعني غلط»)`, 'soft');
             } else {
               if (!target.errorCounted) {
@@ -6657,7 +7337,12 @@
               }
               target.hadStrictError = true;
               updateMushafWordDOM(ms.cursor);
-              showMushafAlert(`✗ لم تطابق الكلمة الحالية — سُمِع: «${tok}» • أعد نطقها صحيحة أو افتحها`, false);
+              showMushafAlert(
+                skippedAhead
+                  ? `✗ يبدو أنك تجاوزت كلمة (سُمِع «${tok}») — أعد من الكلمة المظلّلة أو اطلب «أول حرف»`
+                  : `✗ لم تطابق الكلمة الحالية — سُمِع: «${tok}» • أعد نطقها صحيحة أو افتحها`,
+                false
+              );
             }
             updateMushafStats();
             consumedNow = i + 1;
@@ -6702,6 +7387,308 @@
         }
       }
 
+      function startMushafHesitationMonitor() {
+        const ms = state.mushaf;
+        clearInterval(ms.hesitationTimerId);
+        ms.lastWordActivityAt = Date.now();
+        ms.hesitationTimerId = setInterval(() => {
+          if (!ms.recording || !ms.active || ms.cursor >= ms.words.length) return;
+          if (Date.now() - ms.lastWordActivityAt >= 4500) {
+            const pb = $('mushafPeekBtn');
+            const hb = $('mushafHintWordBtn');
+            if (pb) pb.classList.add('hint-nudge');
+            if (hb) hb.classList.add('hint-nudge');
+          }
+        }, 900);
+      }
+
+      function startMushafDesktopWaveMonitor() {
+        // Lightweight mic level visualizer for Web Speech mode on desktop (skip on mobile to avoid Android mic contention)
+        const ms = state.mushaf;
+        const bars = $('mushafWaveBars');
+        const health = $('mushafMicHealth');
+        if (isMobile || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (bars) bars.classList.add('active');
+          if (health) {
+            health.className = 'mic-health-pill good';
+            health.textContent = 'الميكروفون نشط — اتلُ بصوت واضح';
+          }
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(stream => {
+          if (!ms.recording || ms.tfActive) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          ms.waveStream = stream;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          ms.waveCtx = ctx;
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const buf = new Float32Array(analyser.fftSize);
+          if (bars) bars.classList.add('active');
+          const tick = () => {
+            if (!ms.recording || ms.tfActive || ms.waveCtx !== ctx) return;
+            analyser.getFloatTimeDomainData(buf);
+            if (window.MuhaffizTajweed) {
+              const lvl = window.MuhaffizTajweed.analyzePcmLevel(buf);
+              if (bars) {
+                bars.classList.toggle('low', lvl.health === 'low');
+                window.MuhaffizTajweed.updateWaveformBars(bars, lvl.rms, true);
+              }
+              if (health) {
+                if (lvl.health === 'good') { health.className = 'mic-health-pill good'; health.textContent = 'مستوى الصوت ممتاز ✓'; }
+                else if (lvl.health === 'low') { health.className = 'mic-health-pill low'; health.textContent = 'ارفع صوتك قليلاً لالتقاط أدق'; }
+                else if (lvl.health === 'loud') { health.className = 'mic-health-pill loud'; health.textContent = 'الصوت مرتفع جداً — أبعد المايك قليلاً'; }
+                else { health.className = 'mic-health-pill'; health.textContent = 'في انتظار تلاوتك...'; }
+              }
+            }
+            ms.waveRaf = requestAnimationFrame(tick);
+          };
+          tick();
+        }).catch(() => {});
+      }
+
+      function applyMushafTajweedActions(actions) {
+        const ms = state.mushaf;
+        if (!actions || !actions.length || !ms.active) return;
+        for (let i = 0; i < actions.length; i++) {
+          const act = actions[i];
+          if (act.type === 'heard_preview') {
+            $('mushafHeardLine').textContent = `سُمِع (TajweedFormer): «${act.text}»`;
+          } else if (act.type === 'intro_skipped') {
+            $('mushafHeardLine').textContent = act.message;
+            clearMushafHesitationNudge();
+          } else if (act.type === 'reveal') {
+            $('mushafAlertBox').classList.add('hidden');
+            ms.cursor = act.idx;
+            revealMushafWord(act.idx, 'revealed', act.heardArabic, act.tajweedTip);
+            advanceMushafCursor();
+            updateMushafStats();
+            if (act.tajweedTip) showToast(`${ms.words[act.idx].display}: ${act.tajweedTip}`);
+          } else if (act.type === 'soft_warn') {
+            showMushafAlert(`تنبيه بسيط: سُمِع «${act.heardArabic}» — أعد نطق الكلمة بوضوح (أو اضغط «سمعني غلط»)`, 'soft');
+          } else if (act.type === 'strict_error') {
+            if (act.countError) {
+              ms.errors++;
+              playChime('error');
+            }
+            updateMushafWordDOM(act.idx);
+            showMushafAlert(
+              act.skippedHint
+                ? `✗ يبدو أنك تجاوزت كلمة (سُمِع «${act.heardArabic}») — أعد من الكلمة المظلّلة أو اطلب «أول حرف»`
+                : `✗ لم تطابق الكلمة الحالية — سُمِع: «${act.heardArabic}» • أعد نطقها صحيحة أو افتحها`,
+              false
+            );
+            updateMushafStats();
+          } else if (act.type === 'flow_skip') {
+            act.skippedIndices.forEach(idx => {
+              ms.errors++;
+              ms.cursor = idx;
+              revealMushafWord(idx, 'error', 'ناقصة');
+              advanceMushafCursor();
+            });
+            if (act.revealIdx >= 0 && ms.cursor < ms.words.length) {
+              ms.cursor = act.revealIdx;
+              revealMushafWord(act.revealIdx, 'revealed', act.heardArabic);
+              advanceMushafCursor();
+            }
+            playChime('error');
+            updateMushafStats();
+          } else if (act.type === 'flow_error') {
+            ms.errors++;
+            ms.cursor = act.idx;
+            revealMushafWord(act.idx, 'error', act.heardArabic);
+            playChime('error');
+            const wDisp = ms.words[act.idx] ? ms.words[act.idx].display : '';
+            showMushafAlert(`ملاحظة: سُمِع «${act.heardArabic}» بدل «${wDisp}» — واصل التلاوة`, 'ok');
+            advanceMushafCursor();
+            updateMushafStats();
+          } else if (act.type === 'done') {
+            if (ms.active) {
+              playChime('done');
+              finishMushafSession();
+            }
+            break;
+          }
+        }
+      }
+
+      async function startMushafTajweedSession(isRollover) {
+        const ms = state.mushaf;
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (!mgr || !ms.recording || !ms.active) return;
+
+        ms.tfActive = true;
+        ms.tfLastDecoded = null;
+        ms.tfSilentChunks = 0;
+        const mp = $('mushafModelProgress');
+        const mpText = $('mushafModelProgressText');
+        const mpFill = $('mushafModelProgressFill');
+
+        try {
+          if (!isRollover) {
+            setMushafBadge(false, 'تجهيز TajweedFormer...');
+            $('mushafMicStatus').textContent = 'جارٍ تجهيز نموذج TajweedFormer V4 والبيانات المرجعية...';
+          }
+
+          const model = await mgr.ensureModel(p => {
+            if (!ms.recording) return;
+            if (mp) mp.classList.remove('hidden');
+            const pct = p && p.bytesTotal ? Math.min(100, Math.round((p.bytesDone / p.bytesTotal) * 100)) : 0;
+            const mbDone = p && p.bytesDone ? (p.bytesDone / (1024 * 1024)).toFixed(1) : '0';
+            const mbTot = p && p.bytesTotal ? (p.bytesTotal / (1024 * 1024)).toFixed(1) : '55.5';
+            if (mpText) mpText.textContent = `تحميل TajweedFormer V4 (مرة واحدة فقط): ${mbDone} / ${mbTot} MB (${pct}%)`;
+            if (mpFill) mpFill.style.width = pct + '%';
+          });
+          if (mp) mp.classList.add('hidden');
+          if (!ms.recording || !ms.active) return;
+
+          // Bind official phonetic reference forms (waqf/wasl/ibtida/Muqatta'ah) to every word
+          await mgr.prepareWordsWithReference(ms.words);
+          if (!ms.recording || !ms.active) return;
+
+          const startsAtAyah1 = ms.ayahs.length > 0 && ms.ayahs[0].ayah[1] === 1;
+          ms.tfTracker = tj.createMushafStreamTracker({
+            words: ms.words,
+            initialCursor: ms.cursor,
+            errorMode: ms.errorMode,
+            tolerant: ms.tolerance !== 'strict',
+            allowIntroSkip: !isRollover && startsAtAyah1 && ms.cursor <= 1
+          });
+
+          const mic = await globalThis.QuranLab.Microphone.open();
+          if (!ms.recording || !ms.active) { mic.close(); return; }
+          ms.tfMic = mic;
+
+          const session = model.session({
+            sampleRate: mic.sampleRate || 16000,
+            heads: ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'attr_qalqalah', 'conf']
+          });
+          ms.tfSession = session;
+          ms.audioStarted = true;
+
+          setMushafBadge(true, 'TajweedFormer V4 يستمع');
+          $('mushafMicStatus').textContent = 'TajweedFormer V4 نشط (أوفلاين) — اتلُ الآيات بالترتيب';
+          refreshEngineStatusUI();
+
+          const bars = $('mushafWaveBars');
+          const health = $('mushafMicHealth');
+          if (bars) bars.classList.add('active');
+          if (health) { health.className = 'mic-health-pill'; health.textContent = 'في انتظار صوتك...'; }
+
+          // Auto-rollover cleanly at 18 minutes (TajweedFormer max single take is 20 minutes)
+          clearTimeout(ms.tfRolloverTimer);
+          ms.tfRolloverTimer = setTimeout(() => {
+            if (!ms.recording || !ms.active || ms.tfSession !== session) return;
+            const oldMic = ms.tfMic; ms.tfMic = null;
+            const oldSess = ms.tfSession; ms.tfSession = null;
+            try { if (oldMic) oldMic.close(); } catch {}
+            reportTajweedSessionRange(oldSess);
+            try { if (oldSess) oldSess.finish().catch(() => {}); } catch {}
+            startMushafTajweedSession(true);
+          }, 18 * 60 * 1000);
+
+          // Stream microphone PCM blocks -> live waveform + health indicator + TajweedFormer session
+          let lastUiTick = 0;
+          (async () => {
+            try {
+              for await (const samples of mic.samples()) {
+                if (!ms.recording || ms.tfSession !== session) break;
+                session.push(samples);
+                const now = Date.now();
+                if (now - lastUiTick >= 65) {
+                  lastUiTick = now;
+                  const lvl = tj.analyzePcmLevel(samples);
+                  if (bars) {
+                    bars.classList.toggle('low', lvl.health === 'low');
+                    tj.updateWaveformBars(bars, lvl.rms, true);
+                  }
+                  if (health) {
+                    if (lvl.health === 'good') { health.className = 'mic-health-pill good'; health.textContent = 'مستوى الصوت ممتاز ✓'; }
+                    else if (lvl.health === 'low') { health.className = 'mic-health-pill low'; health.textContent = 'ارفع صوتك قليلاً لالتقاط أدق'; }
+                    else if (lvl.health === 'loud') { health.className = 'mic-health-pill loud'; health.textContent = 'الصوت مرتفع جداً — أبعد المايك قليلاً'; }
+                    else { health.className = 'mic-health-pill'; health.textContent = 'في انتظار تلاوتك...'; }
+                  }
+                }
+              }
+            } catch {}
+          })();
+
+          // Consume streaming chunks every 320 ms
+          (async () => {
+            try {
+              for await (const chunk of session.chunks) {
+                if (!ms.recording || !ms.active || ms.tfSession !== session) break;
+                ms.tfLastDecoded = chunk.decoded;
+                if (chunk.speech) {
+                  ms.tfSilentChunks = 0;
+                  ms.gotAnyResult = true;
+                } else {
+                  ms.tfSilentChunks = (ms.tfSilentChunks || 0) + 1;
+                }
+                const isSilentPause = ms.tfSilentChunks >= 3; // ~1s of silence after speech
+                const actions = ms.tfTracker.feedDecoded(chunk.decoded, { isSilent: isSilentPause });
+                applyMushafTajweedActions(actions);
+              }
+            } catch (err) {
+              if (ms.recording && ms.active && ms.tfSession === session) {
+                const eb = $('mushafErrorBox');
+                eb.textContent = mgr.formatArabicError(err);
+                eb.classList.remove('hidden');
+                stopMushafRecognition();
+              }
+            }
+          })();
+
+          // Handle SDK lifecycle events (interruptions, headset switch, limit)
+          (async () => {
+            try {
+              for await (const ev of session.events) {
+                if (ms.tfSession !== session) break;
+                if (ev.type === 'interrupted') {
+                  setMushafBadge(false, ev.cause === 'routeChange' ? 'تم تبديل السماعة...' : 'مقاطعة صوتية...');
+                } else if (ev.type === 'resumed') {
+                  setMushafBadge(true, 'TajweedFormer V4 يستمع');
+                } else if (ev.type === 'ended' && ev.reason === 'error' && ev.error) {
+                  const eb = $('mushafErrorBox');
+                  eb.textContent = mgr.formatArabicError(ev.error);
+                  eb.classList.remove('hidden');
+                  stopMushafRecognition();
+                }
+              }
+            } catch {}
+          })();
+        } catch (err) {
+          if (mp) mp.classList.add('hidden');
+          ms.tfActive = false;
+          const eb = $('mushafErrorBox');
+          const msg = mgr.formatArabicError(err);
+          eb.innerHTML = escapeHtml(msg) + (SpeechRecognitionAPI
+            ? ` <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button type="button" class="btn btn-sm btn-primary" id="mushafFallbackWebSpeechBtn">المتابعة بمحرك المتصفح مؤقتاً</button>
+                <button type="button" class="btn btn-sm" id="mushafOpenTfErrBtn">إعدادات TajweedFormer V4</button>
+               </div>`
+            : ` <div style="margin-top:8px;"><button type="button" class="btn btn-sm btn-primary" id="mushafOpenTfErrBtn">فتح إعدادات TajweedFormer V4</button></div>`);
+          eb.classList.remove('hidden');
+          stopMushafRecognition();
+          const fb = $('mushafFallbackWebSpeechBtn');
+          if (fb) {
+            fb.addEventListener('click', () => {
+              eb.classList.add('hidden');
+              startMushafMic(true);
+            });
+          }
+          const ob = $('mushafOpenTfErrBtn');
+          if (ob) ob.addEventListener('click', () => openTajweedModal());
+        }
+      }
+
       function startMushafSpeechInstance() {
         const ms = state.mushaf;
         if (!SpeechRecognitionAPI || !ms.recording) return;
@@ -6719,7 +7706,15 @@
             ms.audioStarted = true;
             ms.emptyRestarts = 0;
             setMushafBadge(true, 'يستمع لتلاوتك');
-            $('mushafMicStatus').textContent = 'الميكروفون نشط — اتلُ الآيات بالترتيب';
+            $('mushafMicStatus').textContent = 'الميكروفون نشط (محرك المتصفح) — اتلُ الآيات بالترتيب';
+          };
+
+          rec.onspeechstart = () => {
+            if (isMobile && window.MuhaffizTajweed) {
+              window.MuhaffizTajweed.updateWaveformBars($('mushafWaveBars'), 0.14, true);
+              const h = $('mushafMicHealth');
+              if (h) { h.className = 'mic-health-pill good'; h.textContent = 'يلتقط صوتك الآن ✓'; }
+            }
           };
 
           rec.onresult = event => {
@@ -6733,6 +7728,9 @@
               if (!alts.length) continue;
               ms.gotAnyResult = true;
               ms.emptyRestarts = 0;
+              if (isMobile && window.MuhaffizTajweed) {
+                window.MuhaffizTajweed.updateWaveformBars($('mushafWaveBars'), 0.18, true);
+              }
 
               if (res.isFinal) {
                 ms.consumedFinals = i + 1;
@@ -6764,7 +7762,7 @@
             if (ms.emptyRestarts >= 10 && !ms.gotAnyResult) {
               stopMushafRecognition();
               const eb = $('mushafErrorBox');
-              eb.textContent = 'لم يُلتقط كلام واضح — تأكد من صوت الميكروفون أو جرّب تبديل اللهجة (ar-SA / ar-EG).';
+              eb.textContent = 'لم يُلتقط كلام واضح — تأكد من صوت الميكروفون أو فعّل TajweedFormer V4 لأعلى دقة.';
               eb.classList.remove('hidden');
               return;
             }
@@ -6786,13 +7784,16 @@
         }
       }
 
-      function startMushafMic() {
+      function startMushafMic(forceWebSpeech) {
         stopAudio();
         const ms = state.mushaf;
-        if (!SpeechRecognitionAPI) {
+        const useTf = !forceWebSpeech && !!(window.MuhaffizTajweed && window.MuhaffizTajweed.manager.shouldUseTajweedFormer());
+        if (!useTf && !SpeechRecognitionAPI) {
           const eb = $('mushafErrorBox');
-          eb.textContent = 'هذا المتصفح لا يدعم تحويل الصوت لنص — افتح الرابط في Chrome أو استخدم «إدخال نص يدوياً».';
+          eb.innerHTML = 'هذا المتصفح لا يدعم Web Speech — فعّل <strong>TajweedFormer V4</strong> (يعمل على كل المتصفحات أوفلاين) أو استخدم «إدخال نص يدوياً». <button type="button" class="btn btn-sm btn-primary" id="mushafNoSpeechTfBtn" style="margin-top:8px;">تفعيل TajweedFormer V4</button>';
           eb.classList.remove('hidden');
+          const nb = $('mushafNoSpeechTfBtn');
+          if (nb) nb.addEventListener('click', () => openTajweedModal());
           return;
         }
         $('mushafErrorBox').classList.add('hidden');
@@ -6807,7 +7808,14 @@
         ms.timerId = setInterval(() => {
           $('mStatTime').textContent = formatDuration(Date.now() - ms.startedAt);
         }, 1000);
-        startMushafSpeechInstance();
+        startMushafHesitationMonitor();
+
+        if (useTf) {
+          startMushafTajweedSession(false);
+        } else {
+          startMushafDesktopWaveMonitor();
+          startMushafSpeechInstance();
+        }
       }
 
       $('startMushafBtn').addEventListener('click', () => startMushafSession(null));
@@ -6825,6 +7833,16 @@
         else startMushafMic();
       });
 
+      function doMushafPeek() {
+        const ms = state.mushaf;
+        if (!ms.active || ms.cursor >= ms.words.length) return;
+        const w = ms.words[ms.cursor];
+        if (!w || w.status !== 'hidden') return;
+        w.peeked = true;
+        clearMushafHesitationNudge();
+        updateMushafWordDOM(ms.cursor);
+      }
+
       function doMushafHintWord() {
         const ms = state.mushaf;
         if (!ms.active || ms.cursor >= ms.words.length) return;
@@ -6832,6 +7850,7 @@
         ms.hints++;
         revealMushafWord(ms.cursor, 'hinted', '');
         advanceMushafCursor();
+        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       }
 
@@ -6841,9 +7860,11 @@
         $('mushafAlertBox').classList.add('hidden');
         revealMushafWord(ms.cursor, 'revealed', '');
         advanceMushafCursor();
+        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       }
 
+      $('mushafPeekBtn').addEventListener('click', doMushafPeek);
       $('mushafHintWordBtn').addEventListener('click', doMushafHintWord);
       $('mushafAlertHintBtn').addEventListener('click', doMushafHintWord);
       $('mushafSkipOkBtn').addEventListener('click', doMushafSkipOk);
@@ -6859,6 +7880,7 @@
           revealMushafWord(ms.cursor, 'hinted', '');
           advanceMushafCursor();
         }
+        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       });
 
@@ -7518,6 +8540,275 @@
         saveBaqarah();
         renderBaqarahHub();
       });
+
+      // ================================================================
+      //  TAJWEEDFORMER V4 SETTINGS MODAL & ENGINE STATUS CONTROLLER (v7)
+      // ================================================================
+      async function refreshEngineStatusUI() {
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (!mgr) return;
+        const st = await mgr.getStatus();
+        const isTf = st.activeEngine === 'tajweedformer';
+
+        // Topbar pill
+        const topBtn = $('tajweedSettingsBtn');
+        const topLbl = $('topbarEngineLabel');
+        if (topBtn && topLbl) {
+          topBtn.classList.toggle('fallback', !isTf);
+          topLbl.textContent = isTf
+            ? (st.modelLoaded ? 'TajweedFormer V4 ✓' : 'TajweedFormer V4')
+            : 'فعّل TajweedFormer';
+        }
+
+        // Hidden Mushaf setup card
+        const card = $('mushafEngineCard');
+        const cTitle = $('mushafEngineCardTitle');
+        const cDesc = $('mushafEngineCardDesc');
+        const cBtn = $('openTajweedFromSetupBtn');
+        if (card && cTitle && cDesc && cBtn) {
+          card.classList.toggle('needs-key', !isTf);
+          if (isTf) {
+            cTitle.textContent = st.modelLoaded
+              ? 'محرّك التسميع القرآني: TajweedFormer V4 (جاهز أوفلاين ✓)'
+              : 'محرّك التسميع القرآني: TajweedFormer V4 (مُفعّل)';
+            cDesc.textContent = 'يسمع تلاوتك صوتاً بصوت داخل جهازك بدقة عالية للقرآن (رواية حفص)، مع تجاهل البسملة وفهم الوقف والوصل.';
+            cBtn.textContent = 'إعدادات المحرّك';
+          } else if (st.hasKey && st.pref === 'webspeech') {
+            cTitle.textContent = 'المحرّك الحالي: محرّك المتصفح (Web Speech)';
+            cDesc.textContent = 'مفتاح TajweedFormer محفوظ — يمكنك التبديل إليه في أي لحظة لدقة أعلى بكثير في التسميع.';
+            cBtn.textContent = 'تبديل إلى TajweedFormer V4';
+          } else {
+            cTitle.textContent = 'فعّل محرّك TajweedFormer V4 لأعلى دقة في التسميع';
+            cDesc.textContent = 'حالياً يعمل محرّك المتصفح العادي. بإضافة مفتاحك المجاني من sdk.quranlab.ai ستحصل على نموذج مخصّص للقرآن يعمل أوفلاين.';
+            cBtn.textContent = 'إعداد وتفعيل TajweedFormer V4';
+          }
+        }
+
+        // Hidden Mushaf live badge + dialect selector visibility
+        const liveBadge = $('mushafEngineBadge');
+        const liveBadgeText = $('mushafEngineBadgeText');
+        if (liveBadge && liveBadgeText) {
+          liveBadge.classList.toggle('fallback', !isTf);
+          liveBadgeText.textContent = isTf ? 'TajweedFormer V4' : 'محرك المتصفح';
+        }
+        const liveLangSel = $('mushafLiveLangSelect');
+        if (liveLangSel) liveLangSel.classList.toggle('hidden', isTf);
+
+        // Modal status boxes
+        const mEng = $('tfModalActiveEngine');
+        const mMod = $('tfModalModelState');
+        const mSto = $('tfModalStorage');
+        if (mEng) mEng.textContent = isTf ? 'TajweedFormer V4' : 'محرك المتصفح';
+        if (mMod) {
+          mMod.textContent = st.modelLoaded
+            ? (st.refReady ? 'جاهز + مرجع الآيات ✓' : 'النموذج جاهز ✓')
+            : (st.hasKey ? 'جاهز للتحميل عند البدء' : 'بانتظار المفتاح المجاني');
+        }
+        if (mSto) {
+          const mb = st.storageBytes ? (st.storageBytes / (1024 * 1024)).toFixed(1) : '0';
+          mSto.textContent = `${mb} MB`;
+        }
+
+        const originCode = $('tfOriginText');
+        if (originCode && st.origin && st.origin !== 'null') {
+          originCode.textContent = st.origin;
+        }
+
+        // Mount <quranlab-sharing-settings> if client exists and sharing is available
+        const sharingWrap = $('tfSharingWrap');
+        const sharingSlot = $('tfSharingSlot');
+        const cl = mgr.getClient();
+        if (sharingWrap && sharingSlot) {
+          if (cl && cl.sharing && cl.sharing.isAvailable) {
+            sharingWrap.classList.remove('hidden');
+            if (!sharingSlot.firstElementChild) {
+              const el = document.createElement('quranlab-sharing-settings');
+              el.client = cl;
+              sharingSlot.appendChild(el);
+            } else {
+              sharingSlot.firstElementChild.client = cl;
+            }
+          } else {
+            sharingWrap.classList.add('hidden');
+          }
+        }
+      }
+
+      async function openTajweedModal() {
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (mgr) {
+          const keyInput = $('tfKeyInput');
+          if (keyInput) keyInput.value = mgr.getSavedKey();
+          const prefSel = $('tfEnginePrefSelect');
+          if (prefSel) prefSel.value = mgr.getEnginePref();
+        }
+        const msg = $('tfModalMsg');
+        if (msg) msg.classList.add('hidden');
+        const testOut = $('tfSelfTestOut');
+        if (testOut) testOut.classList.add('hidden');
+        await refreshEngineStatusUI();
+        $('tajweedModal').classList.remove('hidden');
+      }
+
+      function closeTajweedModal() {
+        $('tajweedModal').classList.add('hidden');
+      }
+
+      $('tajweedSettingsBtn').addEventListener('click', openTajweedModal);
+      $('openTajweedFromSetupBtn').addEventListener('click', openTajweedModal);
+      $('mushafEngineBadge').addEventListener('click', openTajweedModal);
+      $('closeTajweedModalBtn').addEventListener('click', closeTajweedModal);
+      $('tajweedModal').addEventListener('click', e => {
+        if (e.target === $('tajweedModal')) closeTajweedModal();
+      });
+
+      $('tfCopyOriginBtn').addEventListener('click', () => {
+        const txt = $('tfOriginText').textContent.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ رابط الموقع: ' + txt)).catch(() => showToast(txt));
+        } else {
+          showToast(txt);
+        }
+      });
+
+      $('tfEnginePrefSelect').addEventListener('change', async e => {
+        if (!window.MuhaffizTajweed) return;
+        window.MuhaffizTajweed.manager.setEnginePref(e.target.value);
+        await refreshEngineStatusUI();
+        showToast('تم تحديث تفضيل محرّك الصوت');
+      });
+
+      $('tfSaveAndLoadBtn').addEventListener('click', async () => {
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (!mgr) return;
+        const key = ($('tfKeyInput').value || '').trim();
+        const msg = $('tfModalMsg');
+        const prog = $('tfModalProgress');
+        const pText = $('tfModalProgressText');
+        const pFill = $('tfModalProgressFill');
+        msg.classList.add('hidden');
+
+        if (!key) {
+          msg.textContent = 'أدخل مفتاح الويب (يبدأ بـ qlk_v1_) أولاً من sdk.quranlab.ai.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        if (!mgr.isSdkLoaded()) {
+          msg.textContent = 'مكتبة TajweedFormer لم تُحمَّل — تأكد من الاتصال بالإنترنت ثم أعد تحديث الصفحة.';
+          msg.classList.remove('hidden');
+          return;
+        }
+
+        const btn = $('tfSaveAndLoadBtn');
+        btn.disabled = true;
+        btn.textContent = 'جارٍ التفعيل...';
+        prog.classList.remove('hidden');
+        pFill.style.width = '5%';
+        pText.textContent = 'جارٍ التحقق من المفتاح وتنزيل النموذج (~56 ميجا)...';
+
+        try {
+          await mgr.setSavedKey(key);
+          if (mgr.getEnginePref() === 'webspeech') {
+            mgr.setEnginePref('auto');
+            $('tfEnginePrefSelect').value = 'auto';
+          }
+          await mgr.ensureModel(p => {
+            const pct = p && p.bytesTotal ? Math.min(100, Math.round((p.bytesDone / p.bytesTotal) * 100)) : 0;
+            const mbDone = p && p.bytesDone ? (p.bytesDone / (1024 * 1024)).toFixed(1) : '0';
+            const mbTot = p && p.bytesTotal ? (p.bytesTotal / (1024 * 1024)).toFixed(1) : '55.5';
+            pFill.style.width = pct + '%';
+            pText.textContent = `جارٍ تحميل النموذج (مرة واحدة فقط): ${mbDone} / ${mbTot} MB (${pct}%)`;
+          });
+          pFill.style.width = '100%';
+          pText.textContent = 'تم تفعيل TajweedFormer V4 والبيانات المرجعية بنجاح ✓';
+          setTimeout(() => prog.classList.add('hidden'), 1800);
+          await refreshEngineStatusUI();
+          showToast('ما شاء الله! TajweedFormer V4 جاهز الآن ويعمل أوفلاين');
+        } catch (err) {
+          prog.classList.add('hidden');
+          msg.textContent = mgr.formatArabicError(err);
+          msg.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'حفظ وتفعيل النموذج';
+        }
+      });
+
+      $('tfSelfTestBtn').addEventListener('click', async () => {
+        const tj = window.MuhaffizTajweed;
+        const mgr = tj && tj.manager;
+        if (!mgr) return;
+        const out = $('tfSelfTestOut');
+        const msg = $('tfModalMsg');
+        msg.classList.add('hidden');
+        out.classList.add('hidden');
+        if (!mgr.getSavedKey()) {
+          msg.textContent = 'أدخل المفتاح واحفظه أولاً ثم جرّب الاختبار الذاتي.';
+          msg.classList.remove('hidden');
+          return;
+        }
+        const btn = $('tfSelfTestBtn');
+        btn.disabled = true;
+        btn.textContent = 'جارٍ الاختبار...';
+        try {
+          const model = await mgr.ensureModel();
+          if (!model.sampleClips || !model.sampleClips.length) {
+            throw new Error('لا توجد عينات اختبار في هذا الإصدار من النموذج.');
+          }
+          const clip = model.sampleClips[0];
+          const sess = await model.listen({ from: clip, pace: 'fast' });
+          let lastDec = null;
+          for await (const chunk of sess.chunks) lastDec = chunk.decoded;
+          const ar = lastDec && lastDec.tokens ? tj.tj3ToReadableArabic(lastDec.tokens.map(t => t.id)) : '';
+          out.textContent = `✓ النموذج يعمل بنجاح! عينة (${clip.name}) — سُمِع: «${ar || (lastDec ? lastDec.text : '')}»`;
+          out.classList.remove('hidden');
+          await refreshEngineStatusUI();
+        } catch (err) {
+          msg.textContent = mgr.formatArabicError(err);
+          msg.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'اختبار النموذج (عينة تلاوة بدون مايك)';
+        }
+      });
+
+      $('tfRemoveCacheBtn').addEventListener('click', async () => {
+        const mgr = window.MuhaffizTajweed && window.MuhaffizTajweed.manager;
+        if (!mgr) return;
+        if (!confirm('هل تريد حذف ملفات النموذج المخزّنة في المتصفح؟ (سيُعاد تحميلها عند الاستخدام القادم)')) return;
+        try {
+          const cl = mgr.getClient();
+          if (cl) await cl.removeModels();
+          await mgr.close();
+          await refreshEngineStatusUI();
+          showToast('تم حذف ملفات النموذج من الكاش');
+        } catch (err) {
+          showToast(mgr.formatArabicError(err));
+        }
+      });
+
+      $('tfClearKeyBtn').addEventListener('click', async () => {
+        const mgr = window.MuhaffizTajweed && window.MuhaffizTajweed.manager;
+        if (!mgr) return;
+        await mgr.setSavedKey('');
+        $('tfKeyInput').value = '';
+        await refreshEngineStatusUI();
+        showToast('تم مسح المفتاح والعودة لمحرك المتصفح');
+      });
+
+      // Sync engine status immediately on boot (and again shortly in case loader.js finishes async)
+      refreshEngineStatusUI();
+      setTimeout(refreshEngineStatusUI, 1200);
+
+      // Register Service Worker for PWA installability & offline TajweedFormer V4 support
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
 
       // Keyboard shortcuts (desktop convenience)
       document.addEventListener('keydown', e => {
