@@ -1505,7 +1505,7 @@
             urlBootstrapped = true;
             params.delete('qlkey');
             const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
-            try { window.history.replaceState({}, '', clean); } catch {}
+            try { window.history.replaceState(window.history.state, '', clean); } catch {}
             return urlKey;
           }
         }

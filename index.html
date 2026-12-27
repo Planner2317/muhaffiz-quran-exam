@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://web2.quranlab.ai/4/loader.js';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
-  <script src="./tajweed-engine.js?v=7.2"></script>
+  <script src="./tajweed-engine.js?v=7.3"></script>
   <style>
     :root {
       --bg: #f8f4ea;
@@ -1644,19 +1644,24 @@
     }
 
     /* Hidden Mushaf Live Recitation */
+    html {
+      scroll-padding-top: 170px;
+    }
+
+    #mushafScreen {
+      overflow-anchor: none;
+    }
+
     .mushaf-stats-bar {
-      position: sticky;
-      top: 8px;
-      z-index: 20;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       text-align: center;
     }
 
@@ -1847,8 +1852,185 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px 16px;
       box-shadow: var(--shadow-sm);
+    }
+
+    /* Sticky Top Mic Dock for Hidden Mushaf (v7.3 — state-aware sticky header) */
+    .mushaf-sticky-dock {
+      position: sticky;
+      top: 6px;
+      z-index: 35;
+      margin-bottom: 12px;
+      container-type: scroll-state;
+      container-name: mushaf-dock;
+    }
+
+    .mushaf-sticky-inner {
+      background: var(--surface);
+      border: 1.5px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    @container mushaf-dock scroll-state(stuck: top) {
+      .mushaf-sticky-inner {
+        box-shadow: 0 10px 26px rgba(15, 36, 26, 0.16);
+        border-color: var(--primary);
+      }
+    }
+
+    .mushaf-dock-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mic-btn.mic-btn-dock {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(15, 92, 58, 0.26);
+    }
+
+    .mushaf-dock-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mushaf-dock-info .mic-status {
+      text-align: right;
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .mushaf-dock-wave {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 2px 0 0;
+    }
+
+    .mushaf-dock-wave .mic-wave-bars {
+      height: 22px;
+      padding: 2px 8px;
+      gap: 2.5px;
+    }
+
+    .mushaf-dock-wave .mic-wave-bars span {
+      width: 3px;
+    }
+
+    .mushaf-dock-wave .mic-health-pill {
+      font-size: 0.74rem;
+      min-height: 16px;
+    }
+
+    .mushaf-dock-heard {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mushaf-dock-heard:not(:empty) {
+      margin-top: 2px;
+    }
+
+    .mushaf-dock-quick {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .mushaf-dock-quick .btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .mushaf-sticky-inner .mushaf-alert {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .mushaf-sticky-inner .tf-progress-box,
+    .mushaf-sticky-inner .audio-error {
+      margin: 8px 0 0;
+      max-width: none;
+    }
+
+    /* Exit Confirmation Modal */
+    .confirm-modal-box {
+      max-width: 400px;
+      text-align: center;
+      padding: 22px 20px;
+    }
+
+    .confirm-modal-title {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .confirm-modal-msg {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .confirm-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .confirm-modal-actions .btn {
+      flex: 1 1 130px;
+      justify-content: center;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft, #fdecec);
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { gap: 8px; padding: 8px 2px 12px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+      .brand-title { font-size: 0.98rem; white-space: nowrap; }
+      .topbar .tf-pill { font-size: 0.7rem; padding: 3px 8px; white-space: nowrap; }
+      .mushaf-sticky-inner { padding: 8px 10px; }
+      .mic-btn.mic-btn-dock { width: 52px; height: 52px; }
+      .mushaf-dock-row { gap: 10px; }
+      .mushaf-dock-info .mic-status { font-size: 0.82rem; }
+      .mushaf-dock-quick { gap: 5px; margin-top: 6px; padding-top: 6px; }
+      .mushaf-dock-quick .btn { padding: 5px 7px; font-size: 0.75rem; }
     }
 
     .mushaf-action-row {
@@ -1857,7 +2039,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     /* v7 TajweedFormer V4, Live Waveform & Smart Hints */
@@ -3130,7 +3312,7 @@
               <span class="tf-dot"></span>
               <span id="mushafEngineBadgeText">محرّك المتصفح</span>
             </button>
-            <span class="q-type-badge" style="background:var(--gold-soft);border-color:var(--gold-border);color:var(--gold);font-size:0.74rem;">الإصدار 7</span>
+            <span class="q-type-badge" style="background:var(--gold-soft);border-color:var(--gold-border);color:var(--gold);font-size:0.74rem;">الإصدار 7.3</span>
           </div>
           <span class="mic-live-badge" id="mushafLiveBadge"><span class="mic-live-dot"></span>جاهز للبدء</span>
         </div>
@@ -3142,15 +3324,59 @@
           <div class="m-stat"><strong id="mStatTime">0:00</strong><span>الزمن</span></div>
         </div>
 
-        <div class="progress-track" style="margin-bottom:12px;">
+        <div class="progress-track" style="margin-bottom:10px;">
           <div class="progress-fill" id="mushafProgressFill" style="width:0%"></div>
         </div>
 
-        <div id="mushafAlertBox" class="mushaf-alert hidden">
-          <span id="mushafAlertText"></span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-success" id="mushafAlertMarkOkBtn">سمعني غلط (صح)</button>
-            <button type="button" class="btn btn-sm btn-gold" id="mushafAlertHintBtn">افتح الكلمة</button>
+        <!-- Sticky Top Mic Dock: always reachable above the Mushaf page with zero scrolling -->
+        <div class="mushaf-sticky-dock" id="mushafStickyDock">
+          <div class="mushaf-sticky-inner">
+            <div class="mushaf-dock-row">
+              <button type="button" class="mic-btn mic-btn-dock" id="mushafMicBtn" aria-label="بدء أو إيقاف التسميع">
+                <svg id="mushafMicIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+                <svg id="mushafStopIcon" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+              </button>
+
+              <div class="mushaf-dock-info">
+                <div class="mic-status" id="mushafMicStatus">اضغط الميكروفون وابدأ التلاوة بالترتيب</div>
+                <div class="mic-wave-wrap mushaf-dock-wave" id="mushafWaveWrap">
+                  <div class="mic-wave-bars" id="mushafWaveBars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="mic-health-pill" id="mushafMicHealth">جاهز لالتقاط صوتك</div>
+                </div>
+                <div id="mushafHeardLine" class="mushaf-dock-heard"></div>
+              </div>
+            </div>
+
+            <div class="mushaf-dock-quick">
+              <button type="button" class="btn btn-sm btn-gold" id="mushafPeekBtn" title="إظهار أول حرفين من الكلمة دون خصم">أول حرف</button>
+              <button type="button" class="btn btn-sm btn-gold" id="mushafHintWordBtn">افتح كلمة</button>
+              <button type="button" class="btn btn-sm btn-success" id="mushafSkipOkBtn">تجاوز (صح)</button>
+            </div>
+
+            <div id="mushafModelProgress" class="tf-progress-box hidden">
+              <div id="mushafModelProgressText">جارٍ تجهيز نموذج TajweedFormer V4...</div>
+              <div class="tf-progress-track"><div class="tf-progress-fill" id="mushafModelProgressFill"></div></div>
+            </div>
+
+            <div id="mushafErrorBox" class="audio-error hidden"></div>
+
+            <div id="mushafAlertBox" class="mushaf-alert hidden">
+              <span id="mushafAlertText"></span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-success" id="mushafAlertMarkOkBtn">سمعني غلط (صح)</button>
+                <button type="button" class="btn btn-sm btn-gold" id="mushafAlertHintBtn">افتح الكلمة</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3164,34 +3390,6 @@
         </div>
 
         <div class="mushaf-controls-card">
-          <div class="recite-center" style="padding:2px 0 4px;">
-            <button type="button" class="mic-btn" id="mushafMicBtn" aria-label="بدء أو إيقاف التسميع">
-              <svg id="mushafMicIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                <line x1="12" y1="19" x2="12" y2="23"/>
-                <line x1="8" y1="23" x2="16" y2="23"/>
-              </svg>
-              <svg id="mushafStopIcon" class="hidden" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6" y="6" width="12" height="12" rx="2"/>
-              </svg>
-            </button>
-            <div class="mic-status" id="mushafMicStatus">اضغط الميكروفون وابدأ التلاوة بالترتيب</div>
-          </div>
-
-          <div class="mic-wave-wrap" id="mushafWaveWrap">
-            <div class="mic-wave-bars" id="mushafWaveBars" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
-            <div class="mic-health-pill" id="mushafMicHealth">جاهز لالتقاط صوتك</div>
-          </div>
-
-          <div id="mushafModelProgress" class="tf-progress-box hidden">
-            <div id="mushafModelProgressText">جارٍ تجهيز نموذج TajweedFormer V4...</div>
-            <div class="tf-progress-track"><div class="tf-progress-fill" id="mushafModelProgressFill"></div></div>
-          </div>
-
           <div class="mushaf-live-opts">
             <select id="mushafLiveLangSelect" class="input-field" style="width:auto;padding:5px 10px;font-size:0.8rem;" title="لهجة محرك المتصفح">
               <option value="ar-SA">فصحى / السعودية (ar-SA)</option>
@@ -3203,14 +3401,9 @@
             </select>
             <button type="button" class="btn btn-sm" id="mushafLiveBeepBtn" style="padding:5px 10px;font-size:0.8rem;">تنبيه صوتي: مغلق</button>
           </div>
-          <div id="mushafHeardLine" style="text-align:center;font-size:0.86rem;color:var(--text-muted);min-height:22px;margin-bottom:6px;"></div>
-          <div id="mushafErrorBox" class="audio-error hidden"></div>
 
           <div class="mushaf-action-row">
-            <button type="button" class="btn btn-sm btn-gold" id="mushafPeekBtn" title="إظهار أول حرفين من الكلمة دون خصم">أول حرف</button>
-            <button type="button" class="btn btn-sm btn-gold" id="mushafHintWordBtn">افتح لي كلمة</button>
             <button type="button" class="btn btn-sm btn-gold" id="mushafHintAyahBtn">افتح الآية</button>
-            <button type="button" class="btn btn-sm btn-success" id="mushafSkipOkBtn">تجاوز (صح)</button>
             <button type="button" class="btn btn-sm" id="mushafListenAyahBtn">استمع للآية الحالية</button>
             <button type="button" class="btn btn-sm btn-ghost" id="mushafToggleTypeBtn">إدخال نص يدوياً</button>
             <button type="button" class="btn btn-sm btn-primary" id="mushafFinishBtn">إنهاء والتقرير</button>
@@ -3366,6 +3559,18 @@
 
       <div class="mushaf-disclaimer" style="margin-top:12px;">
         TajweedFormer V4 وقف خيري غير ربحي من <strong>Quran Lab</strong> (ترخيص NPL-1.3) — مجاني تماماً ويعمل داخل جهازك. التصحيح الآلي قد يخطئ أحياناً ولا يُغني عن التلقّي على شيخ مُجيز.
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Session Confirmation Modal (mobile-native Back guard) -->
+  <div id="exitConfirmModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle" style="z-index:260;">
+    <div class="modal-box confirm-modal-box">
+      <h2 id="exitConfirmTitle" class="confirm-modal-title">الخروج من الجلسة الحالية؟</h2>
+      <p id="exitConfirmMsg" class="confirm-modal-msg">سيتم إيقاف الجلسة الحالية والعودة للشاشة الرئيسية.</p>
+      <div class="confirm-modal-actions">
+        <button type="button" class="btn btn-primary" id="exitConfirmCancelBtn">متابعة التسميع</button>
+        <button type="button" class="btn btn-danger-outline" id="exitConfirmYesBtn">نعم، خروج</button>
       </div>
     </div>
   </div>
@@ -3599,6 +3804,445 @@
       const mushafScreen = $('mushafScreen');
       const mushafReportScreen = $('mushafReportScreen');
       const baqarahSetupPanel = $('baqarahSetupPanel');
+
+      // ---------- Mobile-Native History Navigation & Back-Button Manager (v7.3) ----------
+      const navState = {
+        screen: 'setup',            // 'setup' | 'quiz' | 'results' | 'mushaf' | 'mushafReport'
+        tab: 'exam',                // 'exam' | 'mushaf' | 'baqarah'
+        modal: null,                // null | 'history' | 'tajweed'
+        guardArmed: false,
+        seq: 0,
+        lastExitPromptAt: 0,
+        confirmOpen: false,
+        confirmOnYes: null,
+        pendingProgrammaticBack: false,
+        pendingDestTab: null,
+        returnFocusEl: null
+      };
+
+      function navHashFor(entry) {
+        if (!entry || entry.guard) return location.pathname + location.search;
+        if (entry.modal === 'tajweed') return '#settings';
+        if (entry.modal === 'history') return '#history';
+        if (entry.screen === 'quiz') return '#quiz';
+        if (entry.screen === 'results') return '#results';
+        if (entry.screen === 'mushaf') return '#recite';
+        if (entry.screen === 'mushafReport') return '#report';
+        return '#' + (entry.tab || 'exam');
+      }
+
+      function setNavDocTitle(screen, tab) {
+        if (screen === 'mushaf') {
+          const t = state.mushaf && state.mushaf.title ? `${state.mushaf.title} — ` : '';
+          document.title = `${t}مصحف التسميع المخفي | اختبار المحفّظ`;
+        } else if (screen === 'mushafReport') {
+          document.title = 'تقرير التسميع المخفي | اختبار المحفّظ';
+        } else if (screen === 'quiz') {
+          document.title = 'الاختبار التفاعلي | اختبار المحفّظ';
+        } else if (screen === 'results') {
+          document.title = 'نتيجة الاختبار | اختبار المحفّظ';
+        } else if (tab === 'mushaf') {
+          document.title = 'مصحف التسميع المخفي | اختبار المحفّظ';
+        } else if (tab === 'baqarah') {
+          document.title = 'رحلة سورة البقرة | اختبار المحفّظ';
+        } else {
+          document.title = 'اختبار المحفّظ — قد سمع • تبارك • عمّ';
+        }
+      }
+
+      function syncBodyModalLock() {
+        const locked = Boolean(navState.modal || navState.confirmOpen);
+        document.body.style.overflow = locked ? 'hidden' : '';
+      }
+
+      function buildNavEntry(overrides) {
+        return {
+          app: 'muhaffiz',
+          guard: false,
+          screen: navState.screen,
+          tab: navState.tab,
+          modal: navState.modal,
+          seq: ++navState.seq,
+          ...(overrides || {})
+        };
+      }
+
+      function ensureHistoryGuardArmed() {
+        if (navState.guardArmed) return;
+        navState.guardArmed = true;
+        try {
+          const st = window.history.state;
+          if (!st || st.app !== 'muhaffiz' || st.guard) {
+            const rootEntry = buildNavEntry({ guard: false, screen: navState.screen, tab: navState.tab, modal: navState.modal });
+            window.history.pushState(rootEntry, '', navHashFor(rootEntry));
+          }
+        } catch {}
+      }
+
+      function navPush(overrides) {
+        ensureHistoryGuardArmed();
+        if (overrides) {
+          if (overrides.screen !== undefined) navState.screen = overrides.screen;
+          if (overrides.tab !== undefined) navState.tab = overrides.tab;
+          if (overrides.modal !== undefined) navState.modal = overrides.modal;
+        }
+        const entry = buildNavEntry({ guard: false });
+        try { window.history.pushState(entry, '', navHashFor(entry)); } catch {}
+        setNavDocTitle(navState.screen, navState.tab);
+        syncBodyModalLock();
+      }
+
+      function navReplace(overrides) {
+        if (overrides) {
+          if (overrides.screen !== undefined) navState.screen = overrides.screen;
+          if (overrides.tab !== undefined) navState.tab = overrides.tab;
+          if (overrides.modal !== undefined) navState.modal = overrides.modal;
+        }
+        const keepGuard = !navState.guardArmed && window.history.state && window.history.state.guard;
+        const entry = buildNavEntry({ guard: Boolean(keepGuard) });
+        try { window.history.replaceState(entry, '', navHashFor(entry)); } catch {}
+        setNavDocTitle(navState.screen, navState.tab);
+        syncBodyModalLock();
+      }
+
+      function hideModalDom(modalName) {
+        if (modalName === 'history') $('historyModal').classList.add('hidden');
+        if (modalName === 'tajweed') $('tajweedModal').classList.add('hidden');
+        const rf = navState.returnFocusEl;
+        navState.returnFocusEl = null;
+        if (rf && rf.isConnected && typeof rf.focus === 'function') {
+          try { rf.focus({ preventScroll: true }); } catch {}
+        }
+      }
+
+      function navOpenModal(modalName) {
+        if (navState.modal === modalName) {
+          syncBodyModalLock();
+          return;
+        }
+        navState.returnFocusEl = document.activeElement;
+        navPush({ modal: modalName });
+      }
+
+      function navCloseModal(modalName) {
+        hideModalDom(modalName);
+        if (navState.modal === modalName) navState.modal = null;
+        syncBodyModalLock();
+        try {
+          if (window.history.state && window.history.state.app === 'muhaffiz' && window.history.state.modal === modalName) {
+            navState.pendingProgrammaticBack = true;
+            window.history.back();
+            return;
+          }
+        } catch {}
+        setNavDocTitle(navState.screen, navState.tab);
+      }
+
+      function openExitConfirm(opts) {
+        navState.confirmOpen = true;
+        navState.confirmOnYes = opts && opts.onConfirm ? opts.onConfirm : null;
+        $('exitConfirmTitle').textContent = (opts && opts.title) || 'الخروج من الجلسة الحالية؟';
+        $('exitConfirmMsg').textContent = (opts && opts.message) || 'سيتم إيقاف الجلسة الحالية والعودة للشاشة الرئيسية.';
+        $('exitConfirmCancelBtn').textContent = (opts && opts.continueLabel) || 'متابعة';
+        $('exitConfirmModal').classList.remove('hidden');
+        syncBodyModalLock();
+        try { $('exitConfirmCancelBtn').focus({ preventScroll: true }); } catch {}
+      }
+
+      function closeExitConfirm() {
+        navState.confirmOpen = false;
+        navState.confirmOnYes = null;
+        $('exitConfirmModal').classList.add('hidden');
+        syncBodyModalLock();
+      }
+
+      $('exitConfirmCancelBtn').addEventListener('click', closeExitConfirm);
+      $('exitConfirmModal').addEventListener('click', e => {
+        if (e.target === $('exitConfirmModal')) closeExitConfirm();
+      });
+      $('exitConfirmYesBtn').addEventListener('click', () => {
+        const fn = navState.confirmOnYes;
+        closeExitConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      function hasActiveSessionProgress() {
+        if (navState.screen === 'mushaf') {
+          const ms = state.mushaf;
+          if (!ms || !ms.active) return false;
+          if (ms.recording) return true;
+          return ms.words.some(w => w.status === 'revealed' || w.status === 'error' || w.status === 'hinted');
+        }
+        if (navState.screen === 'quiz') {
+          if (quizScreen.classList.contains('hidden') || !state.questions.length || state.finishedAt) return false;
+          return Boolean(state.recState.recording || state.idx > 0 || state.currentAnswered);
+        }
+        return false;
+      }
+
+      function cleanupAllActiveSessions() {
+        try { cleanupQuestionResources(); } catch {}
+        try { stopMushafRecognition(); } catch {}
+        state.mushaf.active = false;
+      }
+
+      function renderSetupView(destTab) {
+        const tab = destTab || navState.tab || 'exam';
+        quizScreen.classList.add('hidden');
+        resultsScreen.classList.add('hidden');
+        mushafScreen.classList.add('hidden');
+        mushafReportScreen.classList.add('hidden');
+        setupScreen.classList.remove('hidden');
+        navState.screen = 'setup';
+        navState.modal = null;
+        switchSetupTab(tab, { pushHistory: false });
+        if (tab === 'baqarah') {
+          try { renderBaqarahHub(); } catch {}
+        } else if (tab === 'exam') {
+          try { refreshWeakBanner(); } catch {}
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function performExitToSetup(destTab) {
+        const tab = destTab || navState.tab || 'exam';
+        const prevScreen = navState.screen;
+        cleanupAllActiveSessions();
+        hideModalDom('history');
+        hideModalDom('tajweed');
+        closeExitConfirm();
+        renderSetupView(tab);
+
+        try {
+          const st = window.history.state;
+          if (st && st.app === 'muhaffiz' && !st.guard && (st.screen !== 'setup' || st.modal)) {
+            navState.pendingProgrammaticBack = true;
+            navState.pendingDestTab = tab;
+            window.history.back();
+            return;
+          }
+        } catch {}
+        if (prevScreen !== 'setup') navReplace({ screen: 'setup', tab, modal: null });
+        else setNavDocTitle('setup', tab);
+      }
+
+      function requestExitToSetup(explicitDestTab) {
+        const isMushaf = navState.screen === 'mushaf';
+        const isQuiz = navState.screen === 'quiz';
+        const destTab = explicitDestTab || (
+          isMushaf
+            ? (state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf')
+            : (isQuiz && activeQuizContext && activeQuizContext.kind === 'baqarah' ? 'baqarah' : (isQuiz ? 'exam' : navState.tab))
+        );
+        if ((isMushaf || isQuiz) && hasActiveSessionProgress()) {
+          openExitConfirm({
+            title: isMushaf ? 'الخروج من التسميع الحالي؟' : 'إنهاء الاختبار الحالي؟',
+            message: isMushaf
+              ? 'سيتم إيقاف الميكروفون والعودة للشاشة الرئيسية. هل تريد المتابعة أم الخروج؟'
+              : 'سيتم إيقاف الاختبار الحالي والعودة للشاشة الرئيسية دون حفظ النتيجة.',
+            continueLabel: isMushaf ? 'متابعة التسميع' : 'متابعة الاختبار',
+            onConfirm: () => performExitToSetup(destTab)
+          });
+          return;
+        }
+        performExitToSetup(destTab);
+      }
+
+      function applyPopstateTarget(target) {
+        const overrideTab = navState.pendingDestTab;
+        navState.pendingDestTab = null;
+
+        // If popped to guard during a programmatic back, re-arm setup cleanly
+        if (!target || target.guard) {
+          const tab = overrideTab || navState.tab || 'exam';
+          renderSetupView(tab);
+          const rootEntry = buildNavEntry({ guard: false, screen: 'setup', tab, modal: null });
+          try { window.history.pushState(rootEntry, '', navHashFor(rootEntry)); } catch {}
+          setNavDocTitle('setup', tab);
+          return;
+        }
+
+        // Sync modals
+        if (navState.modal && target.modal !== navState.modal) {
+          hideModalDom(navState.modal);
+          navState.modal = null;
+        }
+
+        const wantScreen = overrideTab ? 'setup' : (target.screen || 'setup');
+        const wantTab = overrideTab || target.tab || 'exam';
+
+        // Never show dead/empty screens on browser Forward button
+        if (wantScreen === 'mushaf' && !state.mushaf.active) {
+          renderSetupView(wantTab);
+          navReplace({ screen: 'setup', tab: wantTab, modal: null });
+          return;
+        }
+        if (wantScreen === 'quiz' && (!state.questions.length || state.finishedAt)) {
+          renderSetupView(wantTab);
+          navReplace({ screen: 'setup', tab: wantTab, modal: null });
+          return;
+        }
+        if (wantScreen === 'results' && !state.finishedAt) {
+          renderSetupView(wantTab);
+          navReplace({ screen: 'setup', tab: wantTab, modal: null });
+          return;
+        }
+        if (wantScreen === 'mushafReport' && !state.mushaf.elapsedMs) {
+          renderSetupView(wantTab);
+          navReplace({ screen: 'setup', tab: wantTab, modal: null });
+          return;
+        }
+
+        if (wantScreen === 'setup') {
+          if (navState.screen !== 'setup') cleanupAllActiveSessions();
+          renderSetupView(wantTab);
+          if (overrideTab && (target.screen !== 'setup' || target.tab !== wantTab)) {
+            navReplace({ screen: 'setup', tab: wantTab, modal: null });
+          } else {
+            setNavDocTitle('setup', wantTab);
+          }
+        } else {
+          navState.screen = wantScreen;
+          navState.tab = wantTab;
+          setupScreen.classList.toggle('hidden', wantScreen !== 'setup');
+          quizScreen.classList.toggle('hidden', wantScreen !== 'quiz');
+          resultsScreen.classList.toggle('hidden', wantScreen !== 'results');
+          mushafScreen.classList.toggle('hidden', wantScreen !== 'mushaf');
+          mushafReportScreen.classList.toggle('hidden', wantScreen !== 'mushafReport');
+          setNavDocTitle(wantScreen, wantTab);
+        }
+
+        if (target.modal === 'history') {
+          navState.modal = 'history';
+          $('historyModal').classList.remove('hidden');
+        } else if (target.modal === 'tajweed') {
+          navState.modal = 'tajweed';
+          $('tajweedModal').classList.remove('hidden');
+        } else {
+          navState.modal = null;
+        }
+        syncBodyModalLock();
+      }
+
+      window.addEventListener('popstate', e => {
+        const target = (e.state && e.state.app === 'muhaffiz') ? e.state : null;
+
+        // 0) Back while Exit Confirm sheet is open -> dismiss confirm sheet & stay safely in session
+        if (navState.confirmOpen) {
+          closeExitConfirm();
+          const stay = buildNavEntry({ guard: false });
+          try { window.history.pushState(stay, '', navHashFor(stay)); } catch {}
+          return;
+        }
+
+        // 1) Programmatic back triggered by our own UI Close / Back buttons
+        if (navState.pendingProgrammaticBack) {
+          navState.pendingProgrammaticBack = false;
+          applyPopstateTarget(target);
+          return;
+        }
+
+        // 2) Any open modal closes first without touching the active screen or mic!
+        if (navState.modal) {
+          hideModalDom(navState.modal);
+          navState.modal = null;
+          syncBodyModalLock();
+          if (!target || target.guard) {
+            const stay = buildNavEntry({ guard: false, modal: null });
+            try { window.history.pushState(stay, '', navHashFor(stay)); } catch {}
+          }
+          setNavDocTitle(navState.screen, navState.tab);
+          return;
+        }
+
+        // 3) Back while inside active Mushaf recitation or Quiz
+        if ((navState.screen === 'mushaf' || navState.screen === 'quiz') && (!target || target.screen !== navState.screen)) {
+          const isMushaf = navState.screen === 'mushaf';
+          const destTab = isMushaf
+            ? (state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf')
+            : (activeQuizContext && activeQuizContext.kind === 'baqarah' ? 'baqarah' : 'exam');
+
+          if (hasActiveSessionProgress()) {
+            const stay = buildNavEntry({ guard: false });
+            try { window.history.pushState(stay, '', navHashFor(stay)); } catch {}
+            openExitConfirm({
+              title: isMushaf ? 'الخروج من التسميع الحالي؟' : 'إنهاء الاختبار الحالي؟',
+              message: isMushaf
+                ? 'سيتم إيقاف الميكروفون والعودة للشاشة الرئيسية. هل تريد المتابعة أم الخروج؟'
+                : 'سيتم إيقاف الاختبار الحالي والعودة للشاشة الرئيسية دون حفظ النتيجة.',
+              continueLabel: isMushaf ? 'متابعة التسميع' : 'متابعة الاختبار',
+              onConfirm: () => performExitToSetup(destTab)
+            });
+            return;
+          }
+
+          cleanupAllActiveSessions();
+          const finalTab = (target && !target.guard && target.tab) ? target.tab : destTab;
+          renderSetupView(finalTab);
+          if (!target || target.guard) {
+            const rootEntry = buildNavEntry({ guard: false, screen: 'setup', tab: finalTab, modal: null });
+            try { window.history.pushState(rootEntry, '', navHashFor(rootEntry)); } catch {}
+          } else {
+            setNavDocTitle('setup', finalTab);
+          }
+          return;
+        }
+
+        // 4) Back from Results or Mushaf Report -> return cleanly to starting Setup tab
+        if ((navState.screen === 'results' || navState.screen === 'mushafReport') && (!target || target.screen !== navState.screen)) {
+          const destTab = (target && !target.guard && target.tab)
+            ? target.tab
+            : (navState.screen === 'mushafReport'
+                ? (state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf')
+                : (activeQuizContext && activeQuizContext.kind === 'baqarah' ? 'baqarah' : 'exam'));
+          cleanupAllActiveSessions();
+          renderSetupView(destTab);
+          if (!target || target.guard) {
+            const rootEntry = buildNavEntry({ guard: false, screen: 'setup', tab: destTab, modal: null });
+            try { window.history.pushState(rootEntry, '', navHashFor(rootEntry)); } catch {}
+          } else {
+            setNavDocTitle('setup', destTab);
+          }
+          return;
+        }
+
+        // 5) On Setup Home screen -> double-back exit guard ("اضغط رجوع مرة أخرى للخروج")
+        if (!target || target.guard) {
+          const now = Date.now();
+          if (now - navState.lastExitPromptAt < 2300) {
+            navState.guardArmed = false;
+            try { window.history.back(); } catch {}
+            return;
+          }
+          navState.lastExitPromptAt = now;
+          showToast('اضغط رجوع مرة أخرى للخروج من التطبيق');
+          const stay = buildNavEntry({ guard: false, screen: 'setup', tab: navState.tab, modal: null });
+          try { window.history.pushState(stay, '', navHashFor(stay)); } catch {}
+          return;
+        }
+
+        // 6) Standard in-app tab/view history navigation
+        applyPopstateTarget(target);
+      });
+
+      function initNavHistory() {
+        // Determine initial tab from hash if user opened a bookmarked tab
+        const h = (location.hash || '').replace(/^#/, '');
+        if (h === 'mushaf' || h === 'baqarah' || h === 'exam') {
+          switchSetupTab(h, { pushHistory: false });
+        }
+        try {
+          const baseUrl = location.pathname + location.search;
+          window.history.replaceState(
+            { app: 'muhaffiz', guard: true, screen: 'setup', tab: navState.tab, modal: null, seq: 0 },
+            '',
+            baseUrl
+          );
+        } catch {}
+        setNavDocTitle('setup', navState.tab);
+        window.addEventListener('pointerdown', ensureHistoryGuardArmed, { capture: true, once: true, passive: true });
+        window.addEventListener('keydown', ensureHistoryGuardArmed, { capture: true, once: true });
+      }
 
       // ---------- Theme ----------
       function applyTheme(theme) {
@@ -5089,43 +5733,33 @@
         state.idx = 0;
         state.startedAt = Date.now();
         state.finishedAt = 0;
+        const wasResults = !resultsScreen.classList.contains('hidden');
+        const retTab = (activeQuizContext && activeQuizContext.kind === 'baqarah') ? 'baqarah' : 'exam';
         setupScreen.classList.add('hidden');
         resultsScreen.classList.add('hidden');
+        mushafScreen.classList.add('hidden');
+        mushafReportScreen.classList.add('hidden');
         quizScreen.classList.remove('hidden');
+        if (wasResults) navReplace({ screen: 'quiz', tab: retTab, modal: null });
+        else navPush({ screen: 'quiz', tab: retTab, modal: null });
         renderQuestion();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       $('startExamBtn').addEventListener('click', () => startExam(null));
 
       $('brandHomeBtn').addEventListener('click', () => {
-        if (!quizScreen.classList.contains('hidden') || !mushafScreen.classList.contains('hidden')) {
-          if (!confirm('هل تريد الخروج من الجلسة الحالية والعودة للشاشة الرئيسية؟')) return;
-        }
-        goHome();
+        if (navState.screen === 'setup' && !navState.modal) return;
+        requestExitToSetup();
       });
 
       $('exitQuizBtn').addEventListener('click', () => {
-        if (!confirm('هل تريد إنهاء الاختبار والعودة للإعدادات؟')) return;
-        goHome();
+        requestExitToSetup();
       });
 
-      function goHome() {
-        cleanupQuestionResources();
-        stopMushafRecognition();
-        state.mushaf.active = false;
-        quizScreen.classList.add('hidden');
-        resultsScreen.classList.add('hidden');
-        mushafScreen.classList.add('hidden');
-        mushafReportScreen.classList.add('hidden');
-        setupScreen.classList.remove('hidden');
-        if (activeQuizContext && activeQuizContext.kind === 'baqarah') {
-          switchSetupTab('baqarah');
-          renderBaqarahHub();
-        } else {
-          refreshWeakBanner();
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      function goHome(destTab) {
+        const tab = destTab || (activeQuizContext && activeQuizContext.kind === 'baqarah' ? 'baqarah' : (navState.screen === 'mushaf' || navState.screen === 'mushafReport' ? (state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf') : navState.tab));
+        performExitToSetup(tab);
       }
 
       $('audioOnlyToggle').addEventListener('change', e => {
@@ -6352,9 +6986,11 @@
           });
         }
 
+        const retTab = (activeQuizContext && activeQuizContext.kind === 'baqarah') ? 'baqarah' : 'exam';
         quizScreen.classList.add('hidden');
         resultsScreen.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        navReplace({ screen: 'results', tab: retTab, modal: null });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       $('retryWrongBtn').addEventListener('click', () => {
@@ -6370,7 +7006,7 @@
           startExam(null, null);
         }
       });
-      $('backToHomeBtn').addEventListener('click', goHome);
+      $('backToHomeBtn').addEventListener('click', () => goHome());
       $('printResultBtn').addEventListener('click', () => window.print());
 
       function buildResultSummaryText() {
@@ -6411,10 +7047,13 @@
       });
 
       // ---------- History Modal ----------
+      function closeHistory() {
+        navCloseModal('history');
+      }
       $('historyBtn').addEventListener('click', openHistory);
-      $('closeHistoryBtn').addEventListener('click', () => $('historyModal').classList.add('hidden'));
+      $('closeHistoryBtn').addEventListener('click', closeHistory);
       $('historyModal').addEventListener('click', e => {
-        if (e.target === $('historyModal')) $('historyModal').classList.add('hidden');
+        if (e.target === $('historyModal')) closeHistory();
       });
 
       function openHistory() {
@@ -6491,12 +7130,15 @@
           });
         }
         $('historyModal').classList.remove('hidden');
+        navOpenModal('history');
       }
 
       // ================================================================
       //  HIDDEN MUSHAF LIVE RECITATION ENGINE (مصحف التسميع المخفي)
       // ================================================================
-      function switchSetupTab(tab) {
+      function switchSetupTab(tab, opts) {
+        const shouldPush = opts && opts.pushHistory === true;
+        const prevTab = navState.tab;
         const isExam = tab === 'exam';
         const isMushaf = tab === 'mushaf';
         const isBaqarah = tab === 'baqarah';
@@ -6512,10 +7154,16 @@
         if (isExam) refreshWeakBanner();
         else $('weakSurahsBanner').classList.add('hidden');
         if (isBaqarah) renderBaqarahHub();
+        navState.tab = tab;
+        if (shouldPush && navState.screen === 'setup' && prevTab !== tab) {
+          navPush({ screen: 'setup', tab, modal: null });
+        } else {
+          setNavDocTitle(navState.screen, tab);
+        }
       }
-      $('tabExamBtn').addEventListener('click', () => switchSetupTab('exam'));
-      $('tabMushafBtn').addEventListener('click', () => switchSetupTab('mushaf'));
-      $('tabBaqarahBtn').addEventListener('click', () => switchSetupTab('baqarah'));
+      $('tabExamBtn').addEventListener('click', () => switchSetupTab('exam', { pushHistory: true }));
+      $('tabMushafBtn').addEventListener('click', () => switchSetupTab('mushaf', { pushHistory: true }));
+      $('tabBaqarahBtn').addEventListener('click', () => switchSetupTab('baqarah', { pushHistory: true }));
 
       function lookupAnySurah(n) {
         if (n === 2 && BAQARAH_DATA) return BAQARAH_DATA;
@@ -6890,12 +7538,16 @@
         renderMushafCanvas();
         updateMushafStats();
 
+        const wasReport = !mushafReportScreen.classList.contains('hidden');
+        const retTab = ms._fromBaqarahHub ? 'baqarah' : 'mushaf';
         setupScreen.classList.add('hidden');
         quizScreen.classList.add('hidden');
         resultsScreen.classList.add('hidden');
         mushafReportScreen.classList.add('hidden');
         mushafScreen.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (wasReport) navReplace({ screen: 'mushaf', tab: retTab, modal: null });
+        else navPush({ screen: 'mushaf', tab: retTab, modal: null });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       function renderMushafCanvas() {
@@ -6949,13 +7601,19 @@
           });
         });
 
-        // Gently keep active word visible on mobile
+        // Gently keep active word visible below the sticky top mic dock on mobile
         const curEl = wrap.querySelector(`[data-mw="${ms.cursor}"]`);
-        if (curEl && ms.recording) {
-          const rect = curEl.getBoundingClientRect();
-          if (rect.top < 140 || rect.bottom > window.innerHeight - 190) {
-            curEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
+        if (curEl && ms.recording) keepMushafWordVisible(curEl);
+      }
+
+      function keepMushafWordVisible(curEl) {
+        if (!curEl) return;
+        const dock = $('mushafStickyDock');
+        const topPad = dock ? Math.max(150, Math.round(dock.getBoundingClientRect().height) + 28) : 160;
+        const rect = curEl.getBoundingClientRect();
+        if (rect.top < topPad || rect.bottom > window.innerHeight - 110) {
+          const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          curEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
         }
       }
 
@@ -7025,12 +7683,7 @@
         if (ms.cursor < ms.words.length) {
           updateMushafWordDOM(ms.cursor);
           const curEl = $('mushafWordsCanvas').querySelector(`[data-mw="${ms.cursor}"]`);
-          if (curEl) {
-            const rect = curEl.getBoundingClientRect();
-            if (rect.top < 140 || rect.bottom > window.innerHeight - 180) {
-              curEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-          }
+          keepMushafWordVisible(curEl);
         } else {
           playChime('done');
           finishMushafSession();
@@ -7856,12 +8509,7 @@
 
       $('startMushafBtn').addEventListener('click', () => startMushafSession(null));
       $('exitMushafBtn').addEventListener('click', () => {
-        if (!confirm('هل تريد الخروج من صفحة التسميع والعودة للرئيسية؟')) return;
-        stopMushafRecognition();
-        state.mushaf.active = false;
-        mushafScreen.classList.add('hidden');
-        mushafReportScreen.classList.add('hidden');
-        setupScreen.classList.remove('hidden');
+        requestExitToSetup();
       });
 
       $('mushafMicBtn').addEventListener('click', () => {
@@ -8057,9 +8705,11 @@
           });
         }
 
+        const retTab = ms._fromBaqarahHub ? 'baqarah' : 'mushaf';
         mushafScreen.classList.add('hidden');
         mushafReportScreen.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        navReplace({ screen: 'mushafReport', tab: retTab, modal: null });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       $('mRetrySameBtn').addEventListener('click', () => startMushafSession(state.mushaf.lastPassages));
@@ -8068,9 +8718,7 @@
       });
       $('mPrintBtn').addEventListener('click', () => window.print());
       $('mBackHomeBtn').addEventListener('click', () => {
-        mushafReportScreen.classList.add('hidden');
-        setupScreen.classList.remove('hidden');
-        switchSetupTab(state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf');
+        performExitToSetup(state.mushaf._fromBaqarahHub ? 'baqarah' : 'mushaf');
       });
       $('mShareWhatsappBtn').addEventListener('click', () => {
         const ms = state.mushaf;
@@ -8689,10 +9337,11 @@
         if (testOut) testOut.classList.add('hidden');
         await refreshEngineStatusUI();
         $('tajweedModal').classList.remove('hidden');
+        navOpenModal('tajweed');
       }
 
       function closeTajweedModal() {
-        $('tajweedModal').classList.add('hidden');
+        navCloseModal('tajweed');
       }
 
       $('tajweedSettingsBtn').addEventListener('click', openTajweedModal);
@@ -8878,6 +9527,8 @@
           showToast('ما شاء الله! تم تفعيل محرّك TajweedFormer V4 تلقائياً على جهازك ✓');
         }
       });
+      // Initialize mobile-native History navigation AFTER ?qlkey= URL cleanup
+      initNavHistory();
       setTimeout(refreshEngineStatusUI, 1200);
 
       // Register Service Worker for PWA installability & offline TajweedFormer V4 support
@@ -8887,8 +9538,25 @@
         });
       }
 
-      // Keyboard shortcuts (desktop convenience)
+      // Keyboard shortcuts (Escape dismisses modals; desktop quiz shortcuts)
       document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (navState.confirmOpen) {
+            e.preventDefault();
+            closeExitConfirm();
+            return;
+          }
+          if (navState.modal === 'tajweed') {
+            e.preventDefault();
+            closeTajweedModal();
+            return;
+          }
+          if (navState.modal === 'history') {
+            e.preventDefault();
+            closeHistory();
+            return;
+          }
+        }
         if (quizScreen.classList.contains('hidden')) return;
         const tag = (e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
