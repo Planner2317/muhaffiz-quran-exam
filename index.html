@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://web2.quranlab.ai/4/loader.js';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
-  <script src="./tajweed-engine.js?v=7"></script>
+  <script src="./tajweed-engine.js?v=7.1"></script>
   <style>
     :root {
       --bg: #f8f4ea;
@@ -3318,6 +3318,17 @@
         <div id="tfModalProgress" class="tf-progress-box hidden" style="max-width:none;">
           <div id="tfModalProgressText">جارٍ تحميل نموذج TajweedFormer V4 (~56 ميجا)...</div>
           <div class="tf-progress-track"><div class="tf-progress-fill" id="tfModalProgressFill"></div></div>
+        </div>
+      </div>
+
+      <div id="tfShareCard" class="tf-engine-card hidden" style="margin:12px 0;">
+        <div class="tf-engine-info">
+          <strong>مشاركة التطبيق مفعّلاً مع العائلة أو الأصدقاء</strong>
+          <span>بضغطة واحدة يفتح التطبيق عندهم بمحرّك TajweedFormer V4 تلقائياً بدون حساب أو إعدادات (مقفول على موقعك فقط).</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-whatsapp" id="tfShareWhatsappBtn">إرسال عبر واتساب</button>
+          <button type="button" class="btn btn-sm" id="tfCopyShareLinkBtn">نسخ الرابط المفعّل</button>
         </div>
       </div>
 
@@ -8615,6 +8626,9 @@
           originCode.textContent = st.origin;
         }
 
+        const shareCard = $('tfShareCard');
+        if (shareCard) shareCard.classList.toggle('hidden', !st.hasKey);
+
         // Mount <quranlab-sharing-settings> if client exists and sharing is available
         const sharingWrap = $('tfSharingWrap');
         const sharingSlot = $('tfSharingSlot');
@@ -8790,6 +8804,39 @@
         }
       });
 
+      function buildPreActivatedShareUrl() {
+        const mgr = window.MuhaffizTajweed && window.MuhaffizTajweed.manager;
+        const key = mgr ? mgr.getSavedKey() : '';
+        const base = window.location.origin + window.location.pathname;
+        return key ? `${base}?qlkey=${encodeURIComponent(key)}` : base;
+      }
+
+      $('tfShareWhatsappBtn').addEventListener('click', () => {
+        const url = buildPreActivatedShareUrl();
+        const msg = [
+          '📖 تطبيق اختبار المحفّظ ومصحف التسميع المخفي (مُفعّل تلقائياً بأعلى دقة للقرآن TajweedFormer V4)',
+          '',
+          url,
+          '',
+          'ملاحظة سريعة:',
+          '1️⃣ افتح الرابط في متصفح Chrome (أو Safari على آيفون) وليس داخل واتساب.',
+          '2️⃣ أول مرة فقط سيحمّل نموذج الصوت (~56 ميجا) ثم يعمل أوفلاين للأبد.',
+          '3️⃣ يمكنك تثبيته على الشاشة الرئيسية من القائمة (⋮ ← إضافة إلى الشاشة الرئيسية).'
+        ].join('\n');
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      });
+
+      $('tfCopyShareLinkBtn').addEventListener('click', () => {
+        const url = buildPreActivatedShareUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url)
+            .then(() => showToast('تم نسخ الرابط المفعّل — ابعته لابنك أو أي حد ليعمل تلقائياً ✓'))
+            .catch(() => showToast(url));
+        } else {
+          showToast(url);
+        }
+      });
+
       $('tfClearKeyBtn').addEventListener('click', async () => {
         const mgr = window.MuhaffizTajweed && window.MuhaffizTajweed.manager;
         if (!mgr) return;
@@ -8799,8 +8846,13 @@
         showToast('تم مسح المفتاح والعودة لمحرك المتصفح');
       });
 
-      // Sync engine status immediately on boot (and again shortly in case loader.js finishes async)
-      refreshEngineStatusUI();
+      // Sync engine status immediately on boot (and greet user if auto-activated via ?qlkey= link)
+      refreshEngineStatusUI().then(() => {
+        const mgr = window.MuhaffizTajweed && window.MuhaffizTajweed.manager;
+        if (mgr && typeof mgr.consumeUrlBootstrapFlag === 'function' && mgr.consumeUrlBootstrapFlag()) {
+          showToast('ما شاء الله! تم تفعيل محرّك TajweedFormer V4 تلقائياً على جهازك ✓');
+        }
+      });
       setTimeout(refreshEngineStatusUI, 1200);
 
       // Register Service Worker for PWA installability & offline TajweedFormer V4 support

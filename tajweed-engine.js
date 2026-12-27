@@ -1141,6 +1141,7 @@
     let activeKey = null;
     let refReady = false;
     let initPromise = null;
+    let urlBootstrapped = false;
     const refCache = new Map(); // "surah:ayah" -> grouped ref array
 
     function getSavedKey() {
@@ -1151,6 +1152,7 @@
           const urlKey = (params.get('qlkey') || '').trim();
           if (urlKey && urlKey.startsWith('qlk_')) {
             localStorage.setItem(STORAGE_QL_KEY, urlKey);
+            urlBootstrapped = true;
             params.delete('qlkey');
             const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
             try { window.history.replaceState({}, '', clean); } catch {}
@@ -1162,6 +1164,12 @@
       } catch {
         return DEFAULT_QURANLAB_KEY;
       }
+    }
+
+    function consumeUrlBootstrapFlag() {
+      const v = urlBootstrapped;
+      urlBootstrapped = false;
+      return v;
     }
 
     function setSavedKey(key) {
@@ -1351,6 +1359,7 @@
     return {
       getSavedKey,
       setSavedKey,
+      consumeUrlBootstrapFlag,
       getEnginePref,
       setEnginePref,
       isSdkLoaded,
