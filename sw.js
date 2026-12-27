@@ -1,12 +1,12 @@
 /* Muhaffiz Quran Exam — Network-First Offline Service Worker (v7)
  * Keeps app shell + Quran Lab TajweedFormer loader cached for offline recitation
  * while always preferring fresh network copies when online. */
-const CACHE_NAME = 'muhaffiz-v7.1-cache';
+const CACHE_NAME = 'muhaffiz-v7.2-cache';
 const CORE_ASSETS = [
   './',
   './index.html',
   './tajweed-engine.js',
-  './tajweed-engine.js?v=7.1',
+  './tajweed-engine.js?v=7.2',
   './manifest.json'
 ];
 const LOADER_URLS = [

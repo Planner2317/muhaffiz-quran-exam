@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://web.quranlab.ai/4/loader.js" crossorigin="anonymous" onerror="var s=document.createElement('script');s.src='https://web2.quranlab.ai/4/loader.js';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
-  <script src="./tajweed-engine.js?v=7.1"></script>
+  <script src="./tajweed-engine.js?v=7.2"></script>
   <style>
     :root {
       --bg: #f8f4ea;
@@ -3446,6 +3446,12 @@
       let audioCtx = null;
       function playChime(kind) {
         if (!state.mushaf.beep) return;
+        // On mobile during active TajweedFormer recording (echoCancellation is off), avoid
+        // speaker tones bleeding into the mic or glitching Android's AudioContext route.
+        if (isMobile && state.mushaf && state.mushaf.tfActive && state.mushaf.recording && kind !== 'done') {
+          try { if (navigator.vibrate) navigator.vibrate(kind === 'error' ? 45 : 22); } catch {}
+          return;
+        }
         try {
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -5673,7 +5679,7 @@
           rs.tfSampleRate = mic.sampleRate || 16000;
           const session = model.session({
             sampleRate: rs.tfSampleRate,
-            heads: ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'attr_qalqalah', 'conf']
+            heads: ['log_probs']
           });
           rs.tfSession = session;
           rs.audioStarted = true;
@@ -5682,37 +5688,48 @@
           const waveBars = $('examWaveBars');
           if (waveBars) waveBars.classList.add('active');
 
-          // Feed microphone PCM blocks -> session + waveform + WAV buffer (max ~4 min)
+          // Feed normalized microphone PCM blocks -> session + waveform + WAV buffer (max ~4 min)
+          const normalizer = tj.createAdaptiveMicNormalizer();
           const maxSamplesCap = rs.tfSampleRate * 240;
           let storedSamples = 0;
+          let lastWaveTick = 0;
           (async () => {
             try {
               for await (const samples of mic.samples()) {
                 if (!rs.recording || rs.tfSession !== session) break;
-                const copy = new Float32Array(samples);
-                if (storedSamples + copy.length <= maxSamplesCap) {
-                  rs.tfPcmChunks.push(copy);
-                  storedSamples += copy.length;
+                const norm = normalizer.process(samples);
+                if (storedSamples + norm.samples.length <= maxSamplesCap) {
+                  rs.tfPcmChunks.push(new Float32Array(norm.samples));
+                  storedSamples += norm.samples.length;
                 }
-                const lvl = tj.analyzePcmLevel(copy);
-                if (waveBars) {
-                  waveBars.classList.toggle('low', lvl.health === 'low');
-                  tj.updateWaveformBars(waveBars, lvl.rms, true);
+                const now = Date.now();
+                if (waveBars && now - lastWaveTick >= 65) {
+                  lastWaveTick = now;
+                  waveBars.classList.toggle('low', norm.health === 'low');
+                  tj.updateWaveformBars(waveBars, norm.outRms, true);
                 }
-                session.push(copy);
+                session.push(norm.samples);
               }
             } catch {}
           })();
 
-          // Stream decoded Arabic phonetic preview every 320 ms
+          // Stream decoded Arabic phonetic preview every 320 ms (skip redundant silent re-decodes)
+          let examSilentChunks = 0;
           (async () => {
             try {
               for await (const chunk of session.chunks) {
-                if (rs.tfSession !== session && !chunk.decoded.isFinal) break;
-                rs.tfLastDecoded = chunk.decoded;
-                if (chunk.decoded && chunk.decoded.tokens && chunk.decoded.tokens.length) {
+                if (chunk.speech) {
+                  examSilentChunks = 0;
+                } else {
+                  examSilentChunks++;
+                  if (examSilentChunks > 4 && rs.tfSession === session) continue;
+                }
+                const dec = chunk.decoded;
+                if (rs.tfSession !== session && !(dec && dec.isFinal)) break;
+                rs.tfLastDecoded = dec;
+                if (dec && dec.tokens && dec.tokens.length) {
                   rs.gotAnyResult = true;
-                  const ar = tj.tj3ToReadableArabic(chunk.decoded.tokens.map(t => t.id));
+                  const ar = tj.tj3ToReadableArabic(dec.tokens.map(t => t.id));
                   rs.sessionFinal = ar;
                   rs.interimText = '';
                   updateTranscriptDisplay();
@@ -6995,14 +7012,14 @@
         if (w.isLastInAyah && status === 'revealed') playChime('ayah');
       }
 
-      function advanceMushafCursor() {
+      function advanceMushafCursor(fromTracker) {
         const ms = state.mushaf;
         const prev = ms.cursor;
         ms.cursor++;
         while (ms.cursor < ms.words.length && ms.words[ms.cursor].status === 'first-shown') {
           ms.cursor++;
         }
-        if (ms.tfTracker) ms.tfTracker.setCursor(ms.cursor);
+        if (!fromTracker && ms.tfTracker) ms.tfTracker.setCursor(ms.cursor);
         clearMushafHesitationNudge();
         updateMushafWordDOM(prev);
         if (ms.cursor < ms.words.length) {
@@ -7471,14 +7488,14 @@
           const act = actions[i];
           if (act.type === 'heard_preview') {
             $('mushafHeardLine').textContent = `سُمِع (TajweedFormer): «${act.text}»`;
-          } else if (act.type === 'intro_skipped') {
+          } else if (act.type === 'intro_in_progress' || act.type === 'intro_skipped') {
             $('mushafHeardLine').textContent = act.message;
             clearMushafHesitationNudge();
           } else if (act.type === 'reveal') {
             $('mushafAlertBox').classList.add('hidden');
             ms.cursor = act.idx;
             revealMushafWord(act.idx, 'revealed', act.heardArabic, act.tajweedTip);
-            advanceMushafCursor();
+            advanceMushafCursor(true);
             updateMushafStats();
             if (act.tajweedTip) showToast(`${ms.words[act.idx].display}: ${act.tajweedTip}`);
           } else if (act.type === 'soft_warn') {
@@ -7501,12 +7518,12 @@
               ms.errors++;
               ms.cursor = idx;
               revealMushafWord(idx, 'error', 'ناقصة');
-              advanceMushafCursor();
+              advanceMushafCursor(true);
             });
             if (act.revealIdx >= 0 && ms.cursor < ms.words.length) {
               ms.cursor = act.revealIdx;
               revealMushafWord(act.revealIdx, 'revealed', act.heardArabic);
-              advanceMushafCursor();
+              advanceMushafCursor(true);
             }
             playChime('error');
             updateMushafStats();
@@ -7517,7 +7534,7 @@
             playChime('error');
             const wDisp = ms.words[act.idx] ? ms.words[act.idx].display : '';
             showMushafAlert(`ملاحظة: سُمِع «${act.heardArabic}» بدل «${wDisp}» — واصل التلاوة`, 'ok');
-            advanceMushafCursor();
+            advanceMushafCursor(true);
             updateMushafStats();
           } else if (act.type === 'done') {
             if (ms.active) {
@@ -7545,7 +7562,7 @@
         try {
           if (!isRollover) {
             setMushafBadge(false, 'تجهيز TajweedFormer...');
-            $('mushafMicStatus').textContent = 'جارٍ تجهيز نموذج TajweedFormer V4 والبيانات المرجعية...';
+            $('mushafMicStatus').textContent = 'جارٍ تجهيز نموذج TajweedFormer V4...';
           }
 
           const model = await mgr.ensureModel(p => {
@@ -7560,8 +7577,12 @@
           if (mp) mp.classList.add('hidden');
           if (!ms.recording || !ms.active) return;
 
-          // Bind official phonetic reference forms (waqf/wasl/ibtida/Muqatta'ah) to every word
-          await mgr.prepareWordsWithReference(ms.words);
+          // Instant startup: bind fallback+expanded forms immediately, await first 4 ayahs, hydrate rest in background
+          if (typeof mgr.prepareWordsWithReferenceLazy === 'function') {
+            await mgr.prepareWordsWithReferenceLazy(ms.words, 4);
+          } else {
+            await mgr.prepareWordsWithReference(ms.words);
+          }
           if (!ms.recording || !ms.active) return;
 
           const startsAtAyah1 = ms.ayahs.length > 0 && ms.ayahs[0].ayah[1] === 1;
@@ -7577,9 +7598,10 @@
           if (!ms.recording || !ms.active) { mic.close(); return; }
           ms.tfMic = mic;
 
+          // Request ONLY log_probs head for maximum mobile responsiveness and minimal cross-frame copy overhead
           const session = model.session({
             sampleRate: mic.sampleRate || 16000,
-            heads: ['log_probs', 'inter1_log_probs', 'timing_log_probs', 'gem', 'attr_qalqalah', 'conf']
+            heads: ['log_probs']
           });
           ms.tfSession = session;
           ms.audioStarted = true;
@@ -7605,25 +7627,26 @@
             startMushafTajweedSession(true);
           }, 18 * 60 * 1000);
 
-          // Stream microphone PCM blocks -> live waveform + health indicator + TajweedFormer session
+          // Stream softly gain-normalized PCM blocks -> TajweedFormer session + waveform + mic health pill
+          const normalizer = tj.createAdaptiveMicNormalizer();
           let lastUiTick = 0;
           (async () => {
             try {
               for await (const samples of mic.samples()) {
                 if (!ms.recording || ms.tfSession !== session) break;
-                session.push(samples);
+                const norm = normalizer.process(samples);
+                session.push(norm.samples);
                 const now = Date.now();
                 if (now - lastUiTick >= 65) {
                   lastUiTick = now;
-                  const lvl = tj.analyzePcmLevel(samples);
                   if (bars) {
-                    bars.classList.toggle('low', lvl.health === 'low');
-                    tj.updateWaveformBars(bars, lvl.rms, true);
+                    bars.classList.toggle('low', norm.health === 'low');
+                    tj.updateWaveformBars(bars, norm.outRms, true);
                   }
                   if (health) {
-                    if (lvl.health === 'good') { health.className = 'mic-health-pill good'; health.textContent = 'مستوى الصوت ممتاز ✓'; }
-                    else if (lvl.health === 'low') { health.className = 'mic-health-pill low'; health.textContent = 'ارفع صوتك قليلاً لالتقاط أدق'; }
-                    else if (lvl.health === 'loud') { health.className = 'mic-health-pill loud'; health.textContent = 'الصوت مرتفع جداً — أبعد المايك قليلاً'; }
+                    if (norm.health === 'good') { health.className = 'mic-health-pill good'; health.textContent = 'مستوى الصوت ممتاز ✓'; }
+                    else if (norm.health === 'low') { health.className = 'mic-health-pill low'; health.textContent = 'ارفع صوتك قليلاً لالتقاط أدق'; }
+                    else if (norm.health === 'loud') { health.className = 'mic-health-pill loud'; health.textContent = 'الصوت مرتفع جداً — أبعد المايك قليلاً'; }
                     else { health.className = 'mic-health-pill'; health.textContent = 'في انتظار تلاوتك...'; }
                   }
                 }
@@ -7631,20 +7654,22 @@
             } catch {}
           })();
 
-          // Consume streaming chunks every 320 ms
+          // Consume streaming chunks every 320 ms (skip redundant full-take re-decoding during extended silence)
           (async () => {
             try {
               for await (const chunk of session.chunks) {
                 if (!ms.recording || !ms.active || ms.tfSession !== session) break;
-                ms.tfLastDecoded = chunk.decoded;
                 if (chunk.speech) {
                   ms.tfSilentChunks = 0;
                   ms.gotAnyResult = true;
                 } else {
                   ms.tfSilentChunks = (ms.tfSilentChunks || 0) + 1;
+                  if (ms.tfSilentChunks > 4) continue;
                 }
+                const dec = chunk.decoded;
+                ms.tfLastDecoded = dec;
                 const isSilentPause = ms.tfSilentChunks >= 3; // ~1s of silence after speech
-                const actions = ms.tfTracker.feedDecoded(chunk.decoded, { isSilent: isSilentPause });
+                const actions = ms.tfTracker.feedDecoded(dec, { isSilent: isSilentPause });
                 applyMushafTajweedActions(actions);
               }
             } catch (err) {
@@ -7861,7 +7886,7 @@
         ms.hints++;
         revealMushafWord(ms.cursor, 'hinted', '');
         advanceMushafCursor();
-        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
+        if (ms.tfTracker) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       }
 
@@ -7871,7 +7896,7 @@
         $('mushafAlertBox').classList.add('hidden');
         revealMushafWord(ms.cursor, 'revealed', '');
         advanceMushafCursor();
-        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
+        if (ms.tfTracker) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       }
 
@@ -7891,7 +7916,7 @@
           revealMushafWord(ms.cursor, 'hinted', '');
           advanceMushafCursor();
         }
-        if (ms.tfTracker && ms.tfLastDecoded) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
+        if (ms.tfTracker) ms.tfTracker.skipPendingStream(ms.tfLastDecoded);
         updateMushafStats();
       });
 
