@@ -142,9 +142,10 @@
     'ن': 26, 'ه': 27, 'و': 28, 'ي': 29, 'ى': 29, 'ی': 29
   };
 
+  const SUN_LETTERS = new Set(['ت', 'ث', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ل', 'ن']);
+
   function arabicWordToTj3Fallback(word) {
     if (!word) return [];
-    // Special high-frequency Muqatta'ah & Allah forms
     const bare = word
       .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08FF]/g, '')
       .replace(/[ٱأإآ]/g, 'ا')
@@ -159,16 +160,44 @@
     const chars = Array.from(word);
     for (let i = 0; i < chars.length; i++) {
       const c = chars[i];
-      // Skip Quranic annotation marks, tatweel, sukun, shadda, small high signs
+      const nxt = chars[i + 1] || '';
+      const nxt2 = chars[i + 2] || '';
+
+      // Skip Quranic annotation signs, tatweel, sukun, shadda, small high signs
       if (/[\u0610-\u061A\u06D6-\u06ED\u0640\u0651\u0652\u0653\u0654\u0655\u06DF-\u06E8\u08D3-\u08FF]/.test(c)) {
         continue;
       }
+
+      // Silent alif with small high rounded zero (e.g. ءَامَنُوٓا۟)
+      if ((c === 'ا' || c === 'ٱ') && nxt === '\u06DF') {
+        i++;
+        continue;
+      }
+
+      // Hamzat al-wasl (ٱ): silent inside a word (e.g. بِٱلْغَيْبِ), optional in wasl at start
+      if (c === 'ٱ') {
+        continue;
+      }
+
+      // Solar lam (اللام الشمسية): silent ل preceded by ٱ/ا and followed by a sun letter with shadda
+      if (c === 'ل' && i > 0 && (chars[i - 1] === 'ٱ' || chars[i - 1] === 'ا') && SUN_LETTERS.has(nxt) && nxt2 === '\u0651') {
+        continue;
+      }
+
       if (c === 'آ') {
         out.push(2, 34);
         continue;
       }
-      if (c === 'ٱ' || c === 'ا') {
-        // Elongates previous fatha or acts as alif madd
+
+      // Silent waw/yaa carrier before dagger alif (ٱلصَّلَوٰةَ, ٱلزَّكَوٰةَ, ٱلْحَيَوٰةَ, عَلَىٰ)
+      if ((c === 'و' || c === 'ى' || c === 'ي') && nxt === '\u0670') {
+        if (out.length && out[out.length - 1] === 31) out[out.length - 1] = 34;
+        else out.push(34);
+        i++;
+        continue;
+      }
+
+      if (c === 'ا') {
         if (out.length && out[out.length - 1] === 31) out[out.length - 1] = 34;
         else if (i === 0) out.push(2, 31);
         else out.push(34);
@@ -186,16 +215,17 @@
       if (c === '\u064D') { out.push(32, 26); continue; }    // kasratan
       if (c === '\u064C') { out.push(33, 26); continue; }    // dammatan
 
+      // Alif maqsurah (ى) after fathatan (هُدًۭى) -> replace tanwin with alif/fatha cleanly
+      if (c === 'ى' && out.length >= 2 && out[out.length - 1] === 26 && out[out.length - 2] === 31) {
+        continue;
+      }
       if (c === 'و' && out.length && out[out.length - 1] === 33) {
-        // Check if followed by a short vowel -> consonant و, else long uu
-        const nxt = chars[i + 1];
         if (!nxt || !/[\u064B-\u0650\u0651]/.test(nxt)) {
           out[out.length - 1] = 36;
           continue;
         }
       }
       if ((c === 'ي' || c === 'ى') && out.length && out[out.length - 1] === 32) {
-        const nxt = chars[i + 1];
         if (!nxt || !/[\u064B-\u0650\u0651]/.test(nxt)) {
           out[out.length - 1] = 35;
           continue;
@@ -212,12 +242,79 @@
     return out;
   }
 
+  /**
+   * Expand a word's base legal forms with natural waqf (sukun/taa-marbuta->haa),
+   * ibtida (leading أَ before ال), tanwin/idgham-drop, and soft medial hamza variants
+   * so normal recitation pauses and phone-mic nuances never get falsely rejected.
+   */
+  function expandLegalWordForms(baseForms, wordDisplay) {
+    const out = [];
+    const seen = new Set();
+    const add = arr => {
+      if (!arr || !arr.length || out.length >= 16) return;
+      const k = arr.join(',');
+      if (!seen.has(k)) { seen.add(k); out.push(arr); }
+    };
+
+    const seeds = Array.isArray(baseForms) ? baseForms.filter(f => f && f.length) : [];
+    for (let i = 0; i < seeds.length; i++) add(seeds[i]);
+
+    const snapshot = out.slice();
+    const endsTaaMarbuta = typeof wordDisplay === 'string' && /ة[\u064B-\u065F\u0670\u06D6-\u06ED]*$/.test(wordDisplay);
+
+    for (let i = 0; i < snapshot.length; i++) {
+      const f = snapshot[i];
+      // 1) Waqf sukun form: drop trailing short vowel (a/i/u)
+      if (f.length >= 3 && isShortVowelId(f[f.length - 1])) {
+        const noV = f.slice(0, -1);
+        add(noV);
+        if (endsTaaMarbuta && noV[noV.length - 1] === 4) {
+          add(noV.slice(0, -1).concat(27)); // ة -> هـ at waqf
+        }
+      }
+      // 2) Trailing tanwin noon drop (waqf / idgham: أَحَدٌ -> أَحَد, هُدًى -> هُدَى)
+      if (f.length >= 4 && f[f.length - 1] === 26 && isShortVowelId(f[f.length - 2])) {
+        add(f.slice(0, -1));
+        if (f[f.length - 2] === 31) add(f.slice(0, -2).concat(34)); // fathatan waqf -> aa
+        add(f.slice(0, -2)); // sukun waqf
+      }
+      // 3) Wasl <-> Ibtida for ال words
+      if (f.length >= 3 && f[0] === 24) {
+        add([2, 31].concat(f));
+      } else if (f.length >= 5 && f[0] === 2 && isShortVowelId(f[1]) && f[2] === 24) {
+        add(f.slice(2));
+      }
+      // 4) Idgham noon/meem particles (e.g. مِنْ stored as [25, 32] in idgham -> also allow [25, 32, 26] & [25, 32, 30])
+      if (f.length === 2 && (f[0] === 25 || f[0] === 19 || f[0] === 2) && isShortVowelId(f[1])) {
+        add(f.concat(26));
+        add(f.concat(30));
+      }
+      // 5) Softened medial hamza (e.g. يُؤْمِنُونَ -> يُومِنُونَ, مُؤْمِن -> مُومِن)
+      for (let k = 1; k < f.length - 1; k++) {
+        if (f[k] === 2 && f[k - 1] === 33) {
+          add(f.slice(0, k - 1).concat([36], f.slice(k + 1)));
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Fold Egyptian/everyday confusable consonants for tolerant consonant-skeleton confirmation. */
+  function foldConsonantId(id) {
+    if (id === 10 || id === 18) return 12; // ذ / ظ -> ز
+    if (id === 5) return 13;               // ث -> س
+    if (id === 16) return 9;               // ض -> د
+    if (id === 30) return 26;              // ں -> ن
+    return id;
+  }
+
   /** Extract consonant skeleton (ids 2..29) for structural word matching. */
-  function consonantSkeleton(ids) {
+  function consonantSkeleton(ids, fold) {
     const out = [];
     for (let i = 0; i < ids.length; i++) {
       const id = ids[i];
-      if (isConsonantId(id)) out.push(id);
+      if (isConsonantId(id)) out.push(fold ? foldConsonantId(id) : id);
       else if (id === NASAL_ID) out.push(26);
     }
     return out;
@@ -229,37 +326,38 @@
 
   /**
    * Quran-aware substitution cost between heard token a and expected token b.
-   * Lower cost = closer acoustically/phonetically.
+   * Tolerant mode focuses strongly on word identity (consonants) so phone-mic
+   * vowel noise never stalls memorization flow.
    */
   function phonemeSubCost(heardId, expId, tolerant) {
     if (heardId === expId) return 0;
     // Vowel length swap (a <-> aa, i <-> ii, u <-> uu)
     if (isVowelId(heardId) && isVowelId(expId)) {
       if (Math.abs(heardId - expId) === 3) {
-        return tolerant ? 0.30 : 0.55; // same vowel quality, different duration
+        return tolerant ? 0.20 : 0.50;
       }
-      return tolerant ? 0.50 : 0.85;   // different vowel quality (harakah error)
+      return tolerant ? 0.32 : 0.80;
     }
     // Nasal ikhfa <-> noon/meem
     if ((heardId === NASAL_ID && (expId === 26 || expId === 25)) ||
         (expId === NASAL_ID && (heardId === 26 || heardId === 25))) {
-      return 0.25;
+      return 0.20;
     }
     // Confusable consonants
     if (CONFUSABLE_PAIRS.has(heardId + ':' + expId)) {
-      return tolerant ? 0.65 : 0.95;
+      return tolerant ? 0.42 : 0.90;
     }
-    // Consonant vs vowel mismatch is heavily penalized
+    // Consonant vs vowel mismatch
     if (isVowelId(heardId) !== isVowelId(expId)) {
-      return 1.35;
+      return 1.25;
     }
     return 1.0;
   }
 
   function phonemeInsDelCost(id, tolerant) {
-    if (isShortVowelId(id)) return tolerant ? 0.55 : 0.80;
-    if (isLongVowelId(id)) return tolerant ? 0.70 : 0.95;
-    if (id === NASAL_ID) return 0.45;
+    if (isShortVowelId(id)) return tolerant ? 0.35 : 0.75;
+    if (isLongVowelId(id)) return tolerant ? 0.55 : 0.90;
+    if (id === NASAL_ID) return 0.35;
     return 1.0;
   }
 
@@ -305,7 +403,7 @@
     const avail = heard.length;
     if (!m || !avail) return { score: 0, endK: 0, cost: m, vowelLengthDiffs: 0, vowelQualityDiffs: 0 };
 
-    const slack = maxSlackAhead !== undefined ? maxSlackAhead : Math.max(3, Math.ceil(m * 0.45));
+    const slack = maxSlackAhead !== undefined ? maxSlackAhead : Math.max(3, Math.ceil(m * 0.5));
     const n = Math.min(avail, m + slack);
 
     const dp = Array.from({ length: m + 1 }, () => new Float32Array(n + 1));
@@ -338,7 +436,7 @@
     }
 
     // Pick best prefix endK in [minEnd..n]; slight tie-breaker toward length closest to m
-    const minEnd = Math.max(1, Math.min(n, m - Math.max(1, Math.floor(m * 0.4))));
+    const minEnd = Math.max(1, Math.min(n, m - Math.max(1, Math.floor(m * 0.45))));
     let bestK = minEnd;
     let bestCost = Infinity;
     for (let k = minEnd; k <= n; k++) {
@@ -372,7 +470,21 @@
     }
 
     const denom = Math.max(maxWeight, 1);
-    const score = Math.max(0, 1 - bestCost / denom);
+    let score = Math.max(0, 1 - bestCost / denom);
+
+    // Dual-channel consonant-skeleton confirmation in tolerant mode:
+    // If all/almost-all consonants match cleanly, phone-mic vowel glitches never block reveal!
+    if (tolerant && score >= 0.52 && score < 0.85 && bestK >= 2) {
+      const hCons = consonantSkeleton(heard.slice(0, bestK), true);
+      const eCons = consonantSkeleton(expected, true);
+      if (eCons.length >= 2 && hCons.length >= 1) {
+        const cSim = phonemeSequenceScore(hCons, eCons, true);
+        if ((eCons.length >= 3 && cSim >= 0.80) || (eCons.length === 2 && cSim >= 0.99)) {
+          score = Math.max(score, Math.min(0.92, cSim * 0.92));
+        }
+      }
+    }
+
     return { score, endK: bestK, cost: bestCost, vowelLengthDiffs, vowelQualityDiffs };
   }
 
@@ -410,9 +522,9 @@
             const ns = matchPhonemePrefix(tail, nForm.slice(0, probeLen), true, 2).score;
             if (ns > bestNext) bestNext = ns;
           }
-          if (bestNext >= 0.78) {
+          if (bestNext >= 0.74) {
             nextConfirmed = true;
-            combinedScore = Math.min(1.0, combinedScore + 0.04);
+            combinedScore = Math.min(1.0, combinedScore + 0.05);
           }
         }
       }
@@ -531,7 +643,7 @@
       for (let i = 0; i < M; i++) {
         const u = arabicWordToTj3Fallback(mushafWords[i].display || mushafWords[i].norm);
         mushafWords[i].refUnits = u;
-        mushafWords[i].refForms = u.length ? [u] : [];
+        mushafWords[i].refForms = expandLegalWordForms(u.length ? [u] : [], mushafWords[i].display);
         mushafWords[i].refMeta = null;
       }
       return;
@@ -541,7 +653,7 @@
     if (M === R) {
       for (let i = 0; i < M; i++) {
         mushafWords[i].refUnits = refGroups[i].units;
-        mushafWords[i].refForms = refGroups[i].forms;
+        mushafWords[i].refForms = expandLegalWordForms(refGroups[i].forms, mushafWords[i].display);
         mushafWords[i].refMeta = { flags: refGroups[i].flags, madd: refGroups[i].madd };
       }
       return;
@@ -549,8 +661,8 @@
 
     // M !== R: align using consonant skeleton DP allowing 1:1, 2:1 (split ref), 1:2 (merge ref)
     const mFallback = mushafWords.map(w => arabicWordToTj3Fallback(w.display || w.norm));
-    const mSkel = mFallback.map(consonantSkeleton);
-    const rSkel = refGroups.map(g => consonantSkeleton(g.units));
+    const mSkel = mFallback.map(u => consonantSkeleton(u, false));
+    const rSkel = refGroups.map(g => consonantSkeleton(g.units, false));
 
     const simSkel = (a, b) => phonemeSequenceScore(a, b, true);
 
@@ -590,7 +702,7 @@
       const p = ptr[i][j];
       if (p === 1) {
         mushafWords[i - 1].refUnits = refGroups[j - 1].units;
-        mushafWords[i - 1].refForms = refGroups[j - 1].forms;
+        mushafWords[i - 1].refForms = expandLegalWordForms(refGroups[j - 1].forms, mushafWords[i - 1].display);
         mushafWords[i - 1].refMeta = { flags: refGroups[j - 1].flags, madd: refGroups[j - 1].madd };
         i--; j--;
       } else if (p === 2) {
@@ -600,13 +712,13 @@
         const u1 = g.units.slice(0, splitAt);
         const u2 = g.units.slice(splitAt);
         mushafWords[i - 2].refUnits = u1;
-        mushafWords[i - 2].refForms = [u1];
+        mushafWords[i - 2].refForms = expandLegalWordForms([u1], mushafWords[i - 2].display);
         mushafWords[i - 2].refMeta = null;
         mushafWords[i - 1].refUnits = u2;
-        mushafWords[i - 1].refForms = g.forms
+        const secondForms = g.forms
           .map(f => f.length > splitAt ? f.slice(splitAt) : u2)
           .filter(f => f.length > 0);
-        if (!mushafWords[i - 1].refForms.length) mushafWords[i - 1].refForms = [u2];
+        mushafWords[i - 1].refForms = expandLegalWordForms(secondForms.length ? secondForms : [u2], mushafWords[i - 1].display);
         mushafWords[i - 1].refMeta = { flags: g.flags, madd: g.madd };
         i -= 2; j--;
       } else if (p === 3) {
@@ -623,13 +735,13 @@
           }
         }
         mushafWords[i - 1].refUnits = mergedU;
-        mushafWords[i - 1].refForms = mergedForms.length ? mergedForms : [mergedU];
+        mushafWords[i - 1].refForms = expandLegalWordForms(mergedForms.length ? mergedForms : [mergedU], mushafWords[i - 1].display);
         mushafWords[i - 1].refMeta = { flags: g1.flags.concat(g2.flags), madd: g1.madd.concat(g2.madd) };
         i--; j -= 2;
       } else if (p === 4) {
         const u = mFallback[i - 1];
         mushafWords[i - 1].refUnits = u;
-        mushafWords[i - 1].refForms = u.length ? [u] : [];
+        mushafWords[i - 1].refForms = expandLegalWordForms(u.length ? [u] : [], mushafWords[i - 1].display);
         mushafWords[i - 1].refMeta = null;
         i--;
       } else {
@@ -642,6 +754,9 @@
   // 3. REAL-TIME HIDDEN MUSHAF STREAM ALIGNER (STATEFUL PER SESSION)
   // ==========================================================================
 
+  // Letters that assimilate a preceding sakin noon (يرملون) in connected wasl
+  const YARMALOON_IDS = new Set([29, 11, 25, 24, 28, 26]);
+
   /**
    * Creates a stateful phoneme-stream tracker for a Hidden Mushaf session.
    * Pure logic (no DOM) so it can be unit-tested thoroughly in Node.js!
@@ -652,16 +767,29 @@
     const errorMode = options.errorMode || 'strict'; // 'strict' | 'flow'
     let tolerant = options.tolerant !== false;
     const allowIntroSkip = !!options.allowIntroSkip;
+    const firstWordIsBasmala = !!(words[0] && words[0].norm === 'بسم');
 
     let streamPos = 0;           // number of non-bar heard phonemes consumed
+    let lastHeardLen = 0;        // last total non-bar phoneme count observed
     let introDone = !allowIntroSkip;
     let lastErrorPos = -1;       // prevents repeated errors on same span
+    let lastAlertAtMs = 0;       // cooldown timestamp (ms) preventing rapid error cascades
+    let lastAlertCursor = -1;
     let silenceSinceMs = null;
+
+    const ALERT_COOLDOWN_MS = 1400;
 
     function getThresholds() {
       return tolerant
-        ? { reveal: 0.76, settledReveal: 0.72, lookahead: 0.78, repeat: 0.80 }
-        : { reveal: 0.84, settledReveal: 0.80, lookahead: 0.84, repeat: 0.84 };
+        ? { reveal: 0.68, settledReveal: 0.64, lookahead: 0.74, repeat: 0.76 }
+        : { reveal: 0.80, settledReveal: 0.76, lookahead: 0.82, repeat: 0.82 };
+    }
+
+    function getWordForms(wordObj) {
+      if (!wordObj) return [];
+      if (wordObj.refForms && wordObj.refForms.length) return wordObj.refForms;
+      if (wordObj.refUnits && wordObj.refUnits.length) return [wordObj.refUnits];
+      return [];
     }
 
     function advanceCursorSkipFirstShown() {
@@ -674,10 +802,11 @@
     /**
      * Feed the cumulative decoded tokens from a TajweedFormer chunk (or test stream).
      * Returns an array of actions for the UI to execute in order:
+     *   - { type: 'intro_in_progress', message }
      *   - { type: 'intro_skipped', message }
      *   - { type: 'reveal', idx, heardArabic, tajweedTip }
      *   - { type: 'soft_warn', idx, heardArabic }
-     *   - { type: 'strict_error', idx, heardArabic, skippedHint }
+     *   - { type: 'strict_error', idx, heardArabic, skippedHint, countError }
      *   - { type: 'flow_skip', skippedIndices, revealIdx, heardArabic }
      *   - { type: 'flow_error', idx, heardArabic }
      *   - { type: 'heard_preview', text }
@@ -691,6 +820,7 @@
       const rawSettled = (decoded && typeof decoded.settled === 'number') ? decoded.settled : rawTokens.length;
       const isFinal = !!(decoded && decoded.isFinal) || !!(meta && meta.forceFlush);
       const isSilent = !!(meta && meta.isSilent);
+      const nowMs = (meta && typeof meta.nowMs === 'number') ? meta.nowMs : Date.now();
 
       // Extract continuous non-bar phoneme stream, settled length, and word-boundary positions
       const heard = [];
@@ -707,29 +837,140 @@
         if (i < rawSettled) settledPhonemes++;
       }
       if (isFinal) settledPhonemes = heard.length;
+      lastHeardLen = heard.length;
 
-      // Helper: try matching word at offset 0, and if noisy/leftover phonemes sit at front,
-      // allow up to 3-phoneme (or next word-bar) leading slip when it produces a strong clean match!
+      // Helper 1: Match word at offset 0 or small leading slip (1..4)
       function matchWithSlip(avail, wordObj, isTol, nextW) {
         const base = matchWordFormsPrefix(avail, wordObj, isTol, nextW);
         if (base.score >= 0.84) return { ...base, slip: 0 };
+
+        const wForms = getWordForms(wordObj);
+        const minWLen = wForms.length ? Math.min(...wForms.map(f => f.length)) : 4;
+        const hasWordBars = wordStarts.size > 1;
 
         let best = { ...base, slip: 0 };
         const maxSlip = Math.min(4, Math.max(0, avail.length - 2));
         for (let slip = 1; slip <= maxSlip; slip++) {
           const isBar = wordStarts.has(streamPos + slip);
-          // Slight penalty for skipping leading phonemes unless aligned on a model word boundary
-          const penalty = isBar ? 0.01 : 0.03 * slip;
+          const penalty = isBar ? 0.01 : 0.025 * slip;
           const cand = matchWordFormsPrefix(avail.slice(slip), wordObj, isTol, nextW);
+          // Guard short words (<=3 phonemes) from matching mid-word substrings inside a wrong word
+          if (minWLen <= 3 && !cand.nextConfirmed) {
+            const endPos = streamPos + slip + cand.endK;
+            const endAtBarOrEnd = (endPos >= heard.length - 1) || wordStarts.has(endPos);
+            if (hasWordBars ? (!isBar || !endAtBarOrEnd) : (slip > 1)) continue;
+          }
           const adj = cand.score - penalty;
-          if (cand.score >= 0.82 && adj > best.score + 0.04) {
+          if (cand.score >= (isTol ? 0.76 : 0.82) && adj > best.score + 0.03) {
             best = { ...cand, score: adj, rawScore: cand.score, slip, endK: slip + cand.endK };
           }
         }
         return best;
       }
 
-      // Keep UI preview readable with word spaces preserved (last ~28 tokens in Arabic)
+      // Helper 2: Full-Window + Tail Snap — rescues stuck words when user retries after stale phonemes!
+      function matchInWindow(avail, wordObj, isTol, nextW, minThreshold, minWordLen) {
+        const near = matchWithSlip(avail, wordObj, isTol, nextW);
+        if (near.score >= minThreshold && near.endK > 0) return near;
+
+        if (avail.length <= 4) return near;
+        const winStart = Math.max(5, avail.length - 45);
+        const minTail = Math.max(2, Math.floor(minWordLen * 0.65));
+        const maxOff = avail.length - minTail;
+        if (maxOff < winStart) return near;
+
+        // Build deduplicated candidate offsets: all word boundaries in window + recent tail offsets
+        const offsets = [];
+        const seenOff = new Set();
+        const addOff = o => {
+          if (o >= winStart && o <= maxOff && !seenOff.has(o)) {
+            seenOff.add(o);
+            offsets.push(o);
+          }
+        };
+        for (let o = winStart; o <= maxOff; o++) {
+          if (wordStarts.has(streamPos + o)) addOff(o);
+        }
+        // Also probe the tail densely (last ~18 phonemes) so continuous wasl retries without word bars snap cleanly
+        const denseFrom = Math.max(winStart, maxOff - 18);
+        for (let o = denseFrom; o <= maxOff; o++) addOff(o);
+
+        const snapFloor = Math.max(minThreshold + 0.04, isTol ? 0.74 : 0.84);
+        let bestSnap = null;
+        for (let idx = 0; idx < offsets.length; idx++) {
+          const off = offsets[idx];
+          const isBar = wordStarts.has(streamPos + off);
+          const cand = matchWordFormsPrefix(avail.slice(off), wordObj, isTol, nextW);
+          if (cand.score < snapFloor || cand.endK < 2) continue;
+
+          // Guard short words (<=3 phonemes) from falsely matching a random substring mid-word
+          if (minWordLen <= 3 && !cand.nextConfirmed) {
+            const endAtBarOrEnd = (off + cand.endK >= avail.length - 1) || wordStarts.has(streamPos + off + cand.endK);
+            if (!isBar || !endAtBarOrEnd) continue;
+          } else if (minWordLen <= 3 && !isBar && !cand.nextConfirmed) {
+            continue;
+          }
+
+          if (!bestSnap || cand.score > bestSnap.score + 0.02 ||
+              (Math.abs(cand.score - bestSnap.score) <= 0.02 && off > bestSnap.slip)) {
+            bestSnap = { ...cand, slip: off, endK: off + cand.endK, snapped: true };
+          }
+        }
+        return bestSnap || near;
+      }
+
+      // Helper 3: 2-Word Wasl Fusion Rescue (e.g. مِنْ رَبِّهِمْ / فِي قُلُوبِهِمْ / هُدًى لِّلْمُتَّقِينَ)
+      function matchTwoWordFusion(avail, w1, w2, isTol) {
+        if (!w1 || !w2 || w2.status === 'first-shown') return null;
+        const f1List = getWordForms(w1).slice(0, 3);
+        const f2List = getWordForms(w2).slice(0, 3);
+        if (!f1List.length || !f2List.length) return null;
+
+        // Prevent mistaking a skipped w1 (where w2 sits cleanly at offset 0) for a 2-word fusion!
+        const w2AtZero = matchWordFormsPrefix(avail, w2, isTol, null);
+        const w2MaxLen = Math.max(...f2List.map(f => f.length));
+        if (w2AtZero.score >= (isTol ? 0.78 : 0.84) && w2AtZero.endK <= w2MaxLen + 2) {
+          return null;
+        }
+
+        const fusedThreshold = isTol ? 0.72 : 0.82;
+        let best = null;
+        const maxSlip = Math.min(3, Math.max(0, avail.length - 4));
+        for (let slip = 0; slip <= maxSlip; slip++) {
+          const slice = slip ? avail.slice(slip) : avail;
+          for (let a = 0; a < f1List.length; a++) {
+            const f1 = f1List[a];
+            for (let b = 0; b < f2List.length; b++) {
+              const f2 = f2List[b];
+              const candidates = [f1.concat(f2)];
+              // Idgham: drop trailing noon/nasal of w1 before yarmaloon letter of w2
+              if (f1.length >= 2 && (f1[f1.length - 1] === 26 || f1[f1.length - 1] === NASAL_ID) && YARMALOON_IDS.has(f2[0])) {
+                candidates.push(f1.slice(0, -1).concat(f2));
+              }
+              for (let c = 0; c < candidates.length; c++) {
+                const fused = candidates[c];
+                if (slice.length < Math.floor(fused.length * 0.72)) continue;
+                const res = matchPhonemePrefix(slice, fused, isTol);
+                const adj = res.score - (slip * 0.025);
+                if (adj >= fusedThreshold && res.endK >= Math.max(4, Math.floor(fused.length * 0.72))) {
+                  if (!best || adj > best.score) {
+                    const splitEst = Math.max(1, Math.min(res.endK - 1, Math.round((res.endK * f1.length) / fused.length)));
+                    best = {
+                      score: adj,
+                      slip,
+                      endK: slip + res.endK,
+                      splitAt: slip + splitEst
+                    };
+                  }
+                }
+              }
+            }
+          }
+        }
+        return best;
+      }
+
+      // Keep UI preview readable with word spaces preserved (last ~26 phonemes in Arabic)
       if (heard.length > streamPos) {
         const previewIds = [];
         let pCount = 0;
@@ -757,46 +998,68 @@
         const avail = heard.slice(streamPos);
         const settledAvail = Math.max(0, settledPhonemes - streamPos);
 
-        // 0) Skip Isti'adha / Basmala at the start of a surah (ayah 1)
-        if (!introDone && cursor <= 1 && avail.length >= 10) {
+        // 0) Skip Isti'adha / Basmala at the start of a surah (including mid-phrase prefix hold!)
+        if (!introDone && cursor <= 1 && avail.length >= 4) {
+          const maxIntroIdx = firstWordIsBasmala ? 2 : INTRO_PHONEME_SEQS.length;
           let introMatched = null;
-          for (let s = 0; s < INTRO_PHONEME_SEQS.length; s++) {
+          let introPrefixHold = false;
+
+          for (let s = 0; s < maxIntroIdx; s++) {
             const seq = INTRO_PHONEME_SEQS[s];
-            if (avail.length + 3 < seq.length) continue;
-            const res = matchPhonemePrefix(avail, seq, true, 5);
-            if (res.score >= 0.72 && res.endK >= Math.floor(seq.length * 0.7)) {
-              if (!introMatched || res.score > introMatched.score) introMatched = res;
+            if (avail.length + 3 >= seq.length) {
+              const res = matchPhonemePrefix(avail, seq, true, 5);
+              if (res.score >= 0.70 && res.endK >= Math.floor(seq.length * 0.70)) {
+                if (!introMatched || res.score > introMatched.score) introMatched = res;
+              }
+            } else if (!isFinal) {
+              // Check if learner is currently mid-way through Isti'adha or Basmala
+              const prefLen = Math.min(seq.length, avail.length);
+              const pref = seq.slice(0, prefLen);
+              const pRes = matchPhonemePrefix(avail, pref, true, 2);
+              const hCons = consonantSkeleton(avail.slice(0, pRes.endK || avail.length), true);
+              const eCons = consonantSkeleton(pref, true);
+              const cSim = (hCons.length && eCons.length) ? phonemeSequenceScore(hCons, eCons, true) : 0;
+              if (pRes.score >= 0.76 && cSim >= 0.75) {
+                introPrefixHold = true;
+              }
             }
           }
+
           if (introMatched) {
             streamPos += introMatched.endK;
             actions.push({ type: 'intro_skipped', message: 'تقبّل الله — ابدأ بأول آية الآن...' });
             continue;
           }
+          if (introPrefixHold) {
+            // Only hold if avail doesn't already clearly match word 0 itself
+            const directW0 = matchWordFormsPrefix(avail, words[cursor], tolerant, words[cursor + 1] || null);
+            if (directW0.score < th.reveal) {
+              actions.push({ type: 'intro_in_progress', message: 'تقبّل الله — أكمل الاستعاذة/البسملة ثم ابدأ بأول آية...' });
+              break;
+            }
+          }
         }
 
         const target = words[cursor];
         const nextWord = cursor + 1 < words.length ? words[cursor + 1] : null;
-        const minFormLen = target.refForms && target.refForms.length
-          ? Math.min(...target.refForms.map(f => f.length))
-          : (target.refUnits ? target.refUnits.length : 2);
-        const maxFormLen = target.refForms && target.refForms.length
-          ? Math.max(...target.refForms.map(f => f.length))
-          : (target.refUnits ? target.refUnits.length : 4);
+        const tForms = getWordForms(target);
+        const minFormLen = tForms.length ? Math.min(...tForms.map(f => f.length)) : 2;
+        const maxFormLen = tForms.length ? Math.max(...tForms.map(f => f.length)) : 4;
 
         // Wait until enough phonemes have arrived to reasonably cover this word
-        const minNeeded = Math.max(2, Math.floor(minFormLen * 0.65));
+        const minNeeded = Math.max(2, Math.floor(minFormLen * 0.62));
         if (avail.length < minNeeded && !isFinal && !isSilent) {
           break;
         }
 
-        // 1) Primary match against all legal forms of the current expected word (with stray-phoneme slip guard)
-        const m = matchWithSlip(avail, target, tolerant, nextWord);
-        const instantExact = m.score >= 0.90 && m.endK <= settledAvail + 1;
-        const enoughForLiveReveal = (m.endK <= settledAvail) || instantExact || m.nextConfirmed || isFinal || isSilent || (avail.length >= m.endK + 2);
-        const effectiveThreshold = (m.endK <= settledAvail || isFinal || isSilent) ? th.settledReveal : th.reveal;
+        // 1) Primary match + Full-Window/Tail Snap against all legal forms of the current expected word
+        const effectiveThreshold = (settledAvail >= minNeeded || isFinal || isSilent) ? th.settledReveal : th.reveal;
+        const m = matchInWindow(avail, target, tolerant, nextWord, effectiveThreshold, minFormLen);
+        const instantExact = m.score >= 0.88 && m.endK <= settledAvail + 1;
+        const enoughForLiveReveal = (m.endK <= settledAvail) || instantExact || m.nextConfirmed || m.snapped || isFinal || isSilent || (avail.length >= m.endK + 2);
+        const passThreshold = (m.endK <= settledAvail || isFinal || isSilent) ? th.settledReveal : th.reveal;
 
-        if (m.score >= effectiveThreshold && m.endK > 0 && enoughForLiveReveal) {
+        if (m.score >= passThreshold && m.endK > 0 && enoughForLiveReveal) {
           introDone = true;
           const consumedSlice = avail.slice(m.slip || 0, m.endK);
           const heardArabic = tj3ToReadableArabic(consumedSlice);
@@ -813,6 +1076,7 @@
           actions.push({ type: 'reveal', idx: cursor, heardArabic, tajweedTip, score: m.score });
           streamPos += m.endK;
           lastErrorPos = -1;
+          lastAlertAtMs = 0;
           advanceCursorSkipFirstShown();
           if (cursor >= words.length) {
             actions.push({ type: 'done' });
@@ -821,8 +1085,41 @@
           continue;
         }
 
+        // 1b) 2-Word Wasl Fusion Rescue (assimilated/merged adjacent words like مِنْ رَبِّهِمْ)
+        if (nextWord && avail.length >= minNeeded + 2) {
+          const fused = matchTwoWordFusion(avail, target, nextWord, tolerant);
+          if (fused && (fused.endK <= settledAvail + 1 || isFinal || isSilent || avail.length >= fused.endK + 2)) {
+            introDone = true;
+            const h1 = tj3ToReadableArabic(avail.slice(fused.slip, fused.splitAt));
+            const h2 = tj3ToReadableArabic(avail.slice(fused.splitAt, fused.endK));
+            target.status = 'revealed';
+            target.heard = h1;
+            target.hadStrictError = false;
+            actions.push({ type: 'reveal', idx: cursor, heardArabic: h1, tajweedTip: null, score: fused.score });
+            advanceCursorSkipFirstShown();
+            if (cursor < words.length && words[cursor] === nextWord) {
+              nextWord.status = 'revealed';
+              nextWord.heard = h2;
+              nextWord.hadStrictError = false;
+              actions.push({ type: 'reveal', idx: cursor, heardArabic: h2, tajweedTip: null, score: fused.score });
+              advanceCursorSkipFirstShown();
+            }
+            streamPos += fused.endK;
+            lastErrorPos = -1;
+            lastAlertAtMs = 0;
+            if (cursor >= words.length) {
+              actions.push({ type: 'done' });
+              break;
+            }
+            continue;
+          }
+        }
+
         // If the learner might still be pronouncing this word, wait for more audio!
-        const hasExcessPhonemes = settledAvail >= maxFormLen + 2;
+        const excessPad = !tolerant
+          ? 2
+          : (m.score < 0.38 ? 3 : (errorMode === 'strict' ? 5 : 4));
+        const hasExcessPhonemes = settledAvail >= maxFormLen + excessPad;
         const canJudgeMismatch = isFinal || (isSilent && avail.length >= minNeeded) || hasExcessPhonemes;
         if (!canJudgeMismatch) break;
 
@@ -840,6 +1137,44 @@
           }
         }
         if (repeated) continue;
+
+        // 2b) Short-Word Swallowed Rescue (tolerant mode):
+        // If target is a short particle (<=4 phonemes) clipped by mobile mic, and next 2 words confirm cleanly
+        if (tolerant && minFormLen <= 4 && cursor + 2 < words.length &&
+            nextWord && nextWord.status === 'hidden') {
+          const w2 = words[cursor + 2];
+          const nm = matchWithSlip(avail, nextWord, true, w2);
+          const hasLeadingAudio = nm.slip >= 1 || (minFormLen <= 3 && errorMode === 'strict');
+          if (nm.score >= 0.78 && nm.endK >= 2 && hasLeadingAudio) {
+            const afterNext = avail.slice(nm.endK);
+            const w2m = afterNext.length >= 2 ? matchWordFormsPrefix(afterNext, w2, true, words[cursor + 3] || null) : { score: 0 };
+            if (w2m.score >= 0.74) {
+              introDone = true;
+              const h1 = nm.slip > 0 ? tj3ToReadableArabic(avail.slice(0, nm.slip)) : '';
+              const h2 = tj3ToReadableArabic(avail.slice(nm.slip, nm.endK));
+              target.status = 'revealed';
+              target.heard = h1;
+              target.hadStrictError = false;
+              actions.push({ type: 'reveal', idx: cursor, heardArabic: h1, tajweedTip: null, score: 0.75 });
+              advanceCursorSkipFirstShown();
+              if (cursor < words.length && words[cursor] === nextWord) {
+                nextWord.status = 'revealed';
+                nextWord.heard = h2;
+                nextWord.hadStrictError = false;
+                actions.push({ type: 'reveal', idx: cursor, heardArabic: h2, tajweedTip: null, score: nm.score });
+                advanceCursorSkipFirstShown();
+              }
+              streamPos += nm.endK;
+              lastErrorPos = -1;
+              lastAlertAtMs = 0;
+              if (cursor >= words.length) {
+                actions.push({ type: 'done' });
+                break;
+              }
+              continue;
+            }
+          }
+        }
 
         // Prevent re-flagging the exact same stream position on subsequent silent chunks
         if (lastErrorPos === streamPos && !isFinal) break;
@@ -870,14 +1205,19 @@
 
         if (errorMode === 'strict') {
           introDone = true;
+          // Anti-cascade cooldown: don't spam errors on the same stuck word within 1.4s
+          if (!isFinal && lastAlertCursor === cursor && lastAlertAtMs > 0 && (nowMs - lastAlertAtMs) < ALERT_COOLDOWN_MS) {
+            streamPos = heard.length;
+            break;
+          }
+
           lastErrorPos = streamPos;
+          lastAlertAtMs = nowMs;
+          lastAlertCursor = cursor;
           target.attempts = (target.attempts || 0) + 1;
 
-          // Consume the mismatched utterance cleanly so the learner's immediate retry aligns from index 0
-          const consumeErr = foundAhead > 0
-            ? Math.min(avail.length, aheadMatch.endK)
-            : (nextBarSpan > 0 ? nextBarSpan : Math.min(avail.length, settledAvail || spanLen));
-          streamPos += Math.max(1, consumeErr);
+          // Flush ALL stale buffered phonemes cleanly so the learner's immediate retry starts at offset 0!
+          streamPos = heard.length;
 
           if (tolerant && target.attempts === 1 && foundAhead < 0) {
             actions.push({ type: 'soft_warn', idx: cursor, heardArabic });
@@ -939,21 +1279,30 @@
       setCursor(newCursor) {
         cursor = newCursor;
         lastErrorPos = -1;
+        lastAlertAtMs = 0;
+        lastAlertCursor = -1;
       },
       setTolerant(val) { tolerant = !!val; },
       skipPendingStream(decoded) {
-        const rawTokens = (decoded && Array.isArray(decoded.tokens)) ? decoded.tokens : [];
-        let count = 0;
-        for (let i = 0; i < rawTokens.length; i++) {
-          const id = typeof rawTokens[i] === 'number' ? rawTokens[i] : rawTokens[i].id;
-          if (id !== BLANK_ID && id !== WORD_BAR_ID && id !== FOREIGN_ID) count++;
+        if (decoded && Array.isArray(decoded.tokens)) {
+          let count = 0;
+          for (let i = 0; i < decoded.tokens.length; i++) {
+            const id = typeof decoded.tokens[i] === 'number' ? decoded.tokens[i] : decoded.tokens[i].id;
+            if (id !== BLANK_ID && id !== WORD_BAR_ID && id !== FOREIGN_ID) count++;
+          }
+          streamPos = Math.max(count, lastHeardLen);
+        } else {
+          streamPos = lastHeardLen;
         }
-        streamPos = count;
         lastErrorPos = -1;
+        lastAlertAtMs = 0;
       },
       resetStream() {
         streamPos = 0;
+        lastHeardLen = 0;
         lastErrorPos = -1;
+        lastAlertAtMs = 0;
+        lastAlertCursor = -1;
       },
       getState() {
         return { cursor, streamPos, introDone, silenceSinceMs };
@@ -1034,19 +1383,19 @@
         continue;
       }
 
-      // Match at offset 0 or small slip (1..4) if a stray phoneme/filler precedes the word
+      // Match at offset 0 or small slip (1..6) if a stray phoneme/filler precedes the word
       let direct = { ...matchWordFormsPrefix(avail, w, true, nextW), slip: 0 };
-      if (direct.score < 0.82) {
-        const maxSlip = Math.min(4, Math.max(0, avail.length - 2));
+      if (direct.score < 0.80) {
+        const maxSlip = Math.min(6, Math.max(0, avail.length - 2));
         for (let slip = 1; slip <= maxSlip; slip++) {
           const cand = matchWordFormsPrefix(avail.slice(slip), w, true, nextW);
-          if (cand.score >= 0.84 && cand.score - 0.02 * slip > direct.score + 0.05) {
+          if (cand.score >= 0.80 && cand.score - 0.02 * slip > direct.score + 0.04) {
             direct = { ...cand, slip, endK: slip + cand.endK };
           }
         }
       }
 
-      if (direct.score >= 0.80 && direct.endK > 0) {
+      if (direct.score >= 0.76 && direct.endK > 0) {
         matched++;
         tokens.push({
           word: w.display,
@@ -1055,7 +1404,7 @@
           status: 'match'
         });
         pos += direct.endK;
-      } else if (direct.score >= 0.62 && direct.endK > 0) {
+      } else if (direct.score >= 0.58 && direct.endK > 0) {
         close++;
         tokens.push({
           word: w.display,
@@ -1142,6 +1491,7 @@
     let refReady = false;
     let initPromise = null;
     let urlBootstrapped = false;
+    let prepEpoch = 0;
     const refCache = new Map(); // "surah:ayah" -> grouped ref array
 
     function getSavedKey() {
@@ -1320,7 +1670,60 @@
       }
     }
 
+    /**
+     * Instant-start reference preparation for long surahs (e.g. full Al-Baqarah, 286 ayahs):
+     * 1. Immediately binds fast Uthmani fallback + expanded legal forms synchronously to ALL words.
+     * 2. Awaits official Quran Lab reference groups ONLY for the first `initialAyahCount` ayahs
+     *    so the microphone opens with zero UI freeze.
+     * 3. Smoothly upgrades remaining ayahs in small non-blocking background chunks.
+     */
+    async function prepareWordsWithReferenceLazy(words, initialAyahCount) {
+      const immediateCount = typeof initialAyahCount === 'number' && initialAyahCount > 0 ? initialAyahCount : 4;
+      const myEpoch = ++prepEpoch;
+      const byAyah = new Map();
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        const k = `${w.surahNum}:${w.ayahNum}`;
+        if (!byAyah.has(k)) byAyah.set(k, { surahNum: w.surahNum, ayahNum: w.ayahNum, list: [] });
+        byAyah.get(k).list.push(w);
+      }
+      const entries = Array.from(byAyah.values());
+
+      // 1) Synchronous fallback + expanded forms for every ayah immediately
+      for (let i = 0; i < entries.length; i++) {
+        const list = entries[i].list;
+        const alreadyBound = list.length > 0 && list[0].refForms && list[0].refForms.length > 0;
+        if (!alreadyBound) bindAyahReferenceToMushafWords(list, null);
+      }
+
+      // 2) Await official reference groups for the first few ayahs right away
+      const headEnd = Math.min(entries.length, immediateCount);
+      for (let i = 0; i < headEnd; i++) {
+        if (myEpoch !== prepEpoch) return;
+        const entry = entries[i];
+        const groups = await getAyahReferenceGroups(entry.surahNum, entry.ayahNum);
+        if (groups) bindAyahReferenceToMushafWords(entry.list, groups);
+      }
+
+      // 3) Hydrate remaining ayahs gently in background without blocking the event loop
+      if (headEnd < entries.length) {
+        (async () => {
+          for (let i = headEnd; i < entries.length; i++) {
+            if (myEpoch !== prepEpoch || !model) return;
+            const entry = entries[i];
+            const groups = await getAyahReferenceGroups(entry.surahNum, entry.ayahNum);
+            if (myEpoch !== prepEpoch) return;
+            if (groups) bindAyahReferenceToMushafWords(entry.list, groups);
+            if ((i - headEnd) % 3 === 2) {
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+        })().catch(() => {});
+      }
+    }
+
     async function close() {
+      prepEpoch++;
       try { if (model) await model.close(); } catch {}
       try { if (client) await client.close(); } catch {}
       model = null;
@@ -1370,6 +1773,7 @@
       getModel: () => model,
       getAyahReferenceGroups,
       prepareWordsWithReference,
+      prepareWordsWithReferenceLazy,
       formatArabicError,
       getStatus,
       close
@@ -1377,12 +1781,12 @@
   }
 
   // ==========================================================================
-  // 7. LIVE AUDIO WAVEFORM & MIC VOLUME METER HELPER
+  // 7. LIVE AUDIO WAVEFORM, ADAPTIVE SOFT-AGC & MIC VOLUME METER HELPER
   // ==========================================================================
 
   /**
-   * Computes normalized RMS [0..1] and 16-bar visual heights from Float32 PCM
-   * samples, plus gentle volume health hint ('silent' | 'low' | 'good' | 'loud').
+   * Computes normalized RMS [0..1] and peak from Float32 PCM samples, plus
+   * gentle volume health hint ('silent' | 'low' | 'good' | 'loud').
    */
   function analyzePcmLevel(samples) {
     if (!samples || !samples.length) return { rms: 0, peak: 0, health: 'silent' };
@@ -1399,6 +1803,78 @@
     else if (rms < 0.014) health = 'low';
     else if (peak > 0.96) health = 'loud';
     return { rms, peak, health };
+  }
+
+  /**
+   * Adaptive soft-AGC normalizer for mobile browsers (especially Samsung/Android
+   * raw UNPROCESSED mic streams where autoGainControl is disabled by the SDK).
+   * - Never amplifies room silence (rawRms < minSpeechRms -> gain relaxes to 1.0x).
+   * - Smoothly lifts quiet recitation toward targetRms (~0.095) with soft tanh limiting.
+   * - Never attenuates normal/clear mics (minGain = 1.0x) and always returns an owned
+   *   Float32Array so downstream session.push() never detaches caller buffers.
+   */
+  function createAdaptiveMicNormalizer(opts) {
+    const targetRms = (opts && opts.targetRms) || 0.095;
+    const minSpeechRms = (opts && opts.minSpeechRms) || 0.0015;
+    const maxGain = (opts && opts.maxGain) || 7.5;
+    const minGain = 1.0;
+    let gain = 1.0;
+
+    return {
+      process(samples) {
+        if (!samples || !samples.length) {
+          return { samples: new Float32Array(0), rawRms: 0, outRms: 0, peak: 0, gain, health: 'silent' };
+        }
+        let sumSq = 0;
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const v = Math.abs(samples[i]);
+          sumSq += v * v;
+          if (v > peak) peak = v;
+        }
+        const rawRms = Math.sqrt(sumSq / samples.length);
+
+        if (rawRms < minSpeechRms) {
+          // Pure room silence -> gently relax gain toward 1.0 (never boost background hiss)
+          gain = gain * 0.96 + 1.0 * 0.04;
+        } else {
+          const rmsDesired = targetRms / rawRms;
+          const peakCap = peak > 0.001 ? (0.88 / peak) : maxGain;
+          const desired = Math.max(minGain, Math.min(maxGain, rmsDesired, peakCap));
+          // Fast attack on loud transients (prevent clipping), smooth lift on quiet speech
+          const alpha = desired < gain ? 0.50 : 0.28;
+          gain = gain * (1 - alpha) + desired * alpha;
+        }
+
+        const out = new Float32Array(samples.length);
+        let outSumSq = 0;
+        let outPeak = 0;
+        if (gain > 1.03) {
+          for (let i = 0; i < samples.length; i++) {
+            let s = samples[i] * gain;
+            if (s > 0.85 || s < -0.85) s = Math.tanh(s);
+            out[i] = s;
+            const a = Math.abs(s);
+            outSumSq += a * a;
+            if (a > outPeak) outPeak = a;
+          }
+        } else {
+          out.set(samples);
+          outSumSq = sumSq;
+          outPeak = peak;
+        }
+        const outRms = Math.sqrt(outSumSq / samples.length);
+
+        let health = 'good';
+        if (rawRms < minSpeechRms) health = 'silent';
+        else if (rawRms < 0.004 && outRms < 0.025) health = 'low';
+        else if (peak > 0.97) health = 'loud';
+
+        return { samples: out, rawRms, outRms, peak: outPeak, gain, health };
+      },
+      reset() { gain = 1.0; },
+      getGain() { return gain; }
+    };
   }
 
   function updateWaveformBars(containerEl, rms, isListening) {
@@ -1427,6 +1903,7 @@
     INTRO_PHONEME_SEQS,
     tj3ToReadableArabic,
     arabicWordToTj3Fallback,
+    expandLegalWordForms,
     consonantSkeleton,
     phonemeSubCost,
     phonemeSequenceScore,
@@ -1439,6 +1916,7 @@
     comparePhoneticRecitation,
     encodeFloat32ChunksToWavBlob,
     analyzePcmLevel,
+    createAdaptiveMicNormalizer,
     updateWaveformBars,
     manager: createBrowserManager()
   };
